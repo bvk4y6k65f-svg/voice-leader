@@ -192,8 +192,10 @@ details.help ul{margin:6px 0 0;padding-left:20px}
     <p class="hint">Nur bei Songs mit hinterlegter Melodie: eigene MusicXML-Importe mit Noten und „When the Saints Go Marching In“. „Nur Melodie“ spielt sie statt der Linie im gewählten Klang. „Linie aus Melodie“ (unten bei Zeile) dreht die Ringe auf die Melodietöne.</p></div>
   <div class="grp"><span>Arpeggiator</span><div class="seg">
     <button class="chip" data-k="arp" data-v="off">Aus</button>
-    <button class="chip" data-k="arp" data-v="up">Vom Zielton aufwärts</button></div>
-    <p class="hint">Vom Zielton aus erklingen die nächsten Akkordtöne aufwärts, jeder ein Viertel so lang wie der Akkord (bei einem ganzen Takt also Viertel). Gespielt werden nur 1, 3, 5 und 7. Eine Anspielung des nächsten Akkords ersetzt den letzten Ton, eine Verzierung hat in ihrem Takt Vorrang. Würde ein Ton den Tonumfang des Instruments verlassen, bleibt der Zielton liegen.</p></div>
+    <button class="chip" data-k="arp" data-v="up">Vom Zielton aufwärts</button>
+    <button class="chip" data-k="arp" data-v="down">Vom Zielton abwärts</button>
+    <button class="chip" data-k="arp" data-v="alt">Abwechselnd auf und ab</button></div>
+    <p class="hint">Vom Zielton aus erklingen die nächsten Akkordtöne aufwärts bzw. abwärts („abwechselnd“: von Akkord zu Akkord wechselnd, beginnend aufwärts; in Abwärtsrichtung wird von oben zum Zielton hingespielt, er kommt zuletzt), jeder ein Viertel so lang wie der Akkord (bei einem ganzen Takt also Viertel). Gespielt werden nur 1, 3, 5 und 7. Eine Anspielung des nächsten Akkords ersetzt den letzten Ton, eine Verzierung hat in ihrem Takt Vorrang. Würde ein Ton den Tonumfang des Instruments verlassen, bleibt der Zielton liegen.</p></div>
   <div class="grp"><span>Tempo: <output id="tempoOut">120</output> BPM</span><input type="range" id="tempo" min="40" max="320" step="2" value="120" aria-label="Tempo"></div>
   <div class="grp"><span>Swing: <output id="swOut">64</output> %</span>
     <div class="seg"><button class="chip" data-k="swing">Swing an</button><input type="range" id="swr" min="50" max="75" value="64" aria-label="Swing-Anteil" style="flex:1"></div></div>
@@ -947,8 +949,8 @@ const RANGE={piano:[21,108],tenor:[44,75],alto:[49,80]};
 const inR=n=>{const r=RANGE[S.sound]||RANGE.piano;return n>=r[0]&&n<=r[1]};
 function fitAppr(k,c,m){const L=[k,...S.apprSet.filter(x=>APPR.includes(x)&&x!==k)];for(const x of L){const a=apprNotes(x,c,m);if(a.length===2&&a.every(v=>v!==undefined&&inR(v)))return x}return null}
 const ORN=['lower','upper','tripBelow','tripAbove'];
-/* Arpeggiator: die nächsten drei Akkordtöne (nur 1, 3, 5, 7 bzw. deren Ersatz wie 6, sus4) oberhalb des Zieltons */
-function arpUp(c,m){const P=new Set(c.T.filter(t=>t.d<=7).map(t=>mod(c.pc+t.s,12))),out=[];for(let k=1;k<=24&&out.length<3;k++)if(P.has(mod(m+k,12)))out.push(m+k);return out}
+/* Arpeggiator: die nächsten drei Akkordtöne (nur 1, 3, 5, 7 bzw. deren Ersatz wie 6, sus4) ober- (dir=1) bzw. unterhalb (dir=-1) des Zieltons */
+function arpUp(c,m,dir=1){const P=new Set(c.T.filter(t=>t.d<=7).map(t=>mod(c.pc+t.s,12))),out=[];for(let k=1;k<=24&&out.length<3;k++)if(P.has(mod(m+dir*k,12)))out.push(m+dir*k);return out}
 function neighbors(c,m,dir,n){const P=new Set(tonesOf(c).map(t=>mod(c.pc+t.s,12))),out=[];for(let k=1;k<24&&out.length<n;k++){const x=m+dir*k;if(P.has(mod(x,12)))out.push(x)}return out.length===n?out:null}
 /* plant einen Durchlauf ab Zeitpunkt t; bei Schleife wird der nächste Durchlauf vorab nahtlos angehängt */
 function makePlan(){
@@ -960,7 +962,7 @@ function makePlan(){
 }
 function schedulePass(P,t,plan){
   plan=plan||makePlan();const{seq,ms,ty}=plan,orn=plan.orn||[],orns=[];if(!seq.length){stop();return}
-  const spb=60/S.tempo,bus=P.bus,t0=t,notes=[],arps=[],r=S.swing?S.swingRatio/100:.5,apprOn=S.apprSet.length>0;let prev=null;
+  const spb=60/S.tempo,bus=P.bus,t0=t,notes=[],arps=[],arpN={n:0},r=S.swing?S.swingRatio/100:.5,apprOn=S.apprSet.length>0;let prev=null;
   const addAppr=(k,c,m,st)=>{const ap=apprNotes(k,c,m);notes.push({t:st,m:ap[0],dur:spb*r},{t:st+spb*r,m:ap[1],dur:spb*(1-r)})};
   seq.forEach((x,i)=>{
     const dur=x.beats*spb,m=ms[i],ak=i===0?(ty[0]&&plan.lead?fitAppr(ty[0],seq[seq.length-1].c,m):null):(ty[i]&&prev?fitAppr(ty[i],seq[i-1].c,m):null);
@@ -971,7 +973,7 @@ function schedulePass(P,t,plan){
     }
     else if(!apprOn&&S.tie&&prev&&prev.m===m)prev.dur+=dur;else{prev={t,m,dur};notes.push(prev)}
     if(orn[i])orns.push({n:prev,t,m,c:x.c,ty:orn[i]});
-    if(S.arp==='up'&&prev&&Math.abs(prev.t-t)<.001)arps.push({n:prev,t,D:dur,c:x.c,m});
+    if(['up','down','alt'].includes(S.arp)&&prev&&Math.abs(prev.t-t)<.001){const dir=S.arp==='up'?1:S.arp==='down'?-1:(arpN.n++%2?-1:1);arps.push({n:prev,t,D:dur,c:x.c,m,dir,to:S.arp==='alt'&&dir<0})}
     if(S.comp)compChord(t,x.c,dur,bus);
     at(P,t,()=>markNow(x.id));
     t+=dur;
@@ -986,9 +988,13 @@ function schedulePass(P,t,plan){
       const nb=neighbors(o.c,o.m,k==='upper'?1:-1,1);return nb&&[{t:b2,m:nb[0],dur:spb}]};
     for(const k of [o.ty,...S.ornSet.filter(x=>ORN.includes(x)&&x!==o.ty)]){const ad=mk(k);if(ad&&ad.every(a=>inR(a.m))){n.dur=b2-n.t;n._orn=true;notes.push(...ad,{t:b3,m:o.m,dur:e-b3});return}}});
   /* Arpeggiator: Zielton und die drei nächsten Akkordtöne aufwärts, je ein Viertel der Akkordlänge */
-  arps.forEach(a=>{const n=a.n;if(n._orn||!notes.includes(n))return;const e=n.t+n.dur,up=[a.m,...arpUp(a.c,a.m)];if(up.length<4||!up.every(inR))return;
+  /* abwechselnd: abwärts gerichtete Akkorde spielen von oben zum Zielton hin, der Zielton kommt zuletzt */
+  arps.forEach(a=>{const n=a.n;if(n._orn||!notes.includes(n))return;const e=n.t+n.dur,ex=arpUp(a.c,a.m,a.to?1:a.dir);if(ex.length<3)return;
+    const all=a.to?[...ex.reverse(),a.m]:[a.m,...ex];if(!all.every(inR))return;
     const seg=a.D/4,sw=S.swing&&Math.abs(seg-spb/2)<.001,pos=k=>k>=4?a.t+a.D:sw?a.t+Math.floor(k/2)*spb+(k%2?spb*r:0):a.t+k*seg;
-    for(let k=0;k<4;k++){const st=pos(k);if(st>=e-.001)break;const d=Math.min(pos(k+1),e)-st;if(k===0)n.dur=d;else notes.push({t:st,m:up[k],dur:d})}});
+    let j=0;while(j<4&&pos(j)<e-.001)j++;if(!j)return;
+    const up=a.to?all.slice(4-j):all.slice(0,j);
+    for(let k=0;k<j;k++){const st=pos(k),d=Math.min(pos(k+1),e)-st;if(k===0){n.dur=d;n.m=up[0]}else notes.push({t:st,m:up[k],dur:d})}});
   /* Melodie: Ausschnitt dieses Durchlaufs, Achtel auf der Zählzeit-Mitte swingen mit */
   const melOn=S.mel!=='off'&&song.mel;
   if(melOn){const B0=chordStart(seq[0].id),len=seq.reduce((a,x)=>a+x.beats,0),sw=S.swing?r:.5,inst=S.mel==='solo'?S.sound:'piano',
