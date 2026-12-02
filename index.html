@@ -185,6 +185,15 @@ details.help ul{margin:6px 0 0;padding-left:20px}
     <button class="chip" data-or="tripAbove">Triole von oben über 3 Akkordtöne</button>
     <button class="chip" data-k="ornRand">Zufall: gewählte gemischt, manchmal keine</button></div>
     <p class="hint">Auf Zählzeit 2 erklingt der benachbarte Akkordton, ab Zählzeit 3 wieder der Zielton. Bei der Triole erklingen auf Zählzeit 2 die drei nächsten Akkordtöne unter bzw. über dem Zielton, beginnend mit dem entferntesten; auf Zählzeit 3 kommt wieder der Zielton. Optionstöne zählen nur mit, wenn sie oben eingeschaltet sind oder im Akkordsymbol stehen. Auswahl wie bei den Anspielungen. Würde eine Verzierung den Tonumfang des Instruments verlassen, wird eine andere gewählte genommen, sonst keine.</p></div>
+  <div class="grp"><span>Melodie</span><div class="seg">
+    <button class="chip" data-k="mel" data-v="off">Aus</button>
+    <button class="chip" data-k="mel" data-v="with">Mitspielen (Klavier)</button>
+    <button class="chip" data-k="mel" data-v="solo">Nur Melodie</button></div>
+    <p class="hint">Nur bei Songs mit hinterlegter Melodie: eigene MusicXML-Importe mit Noten und „When the Saints Go Marching In“. „Nur Melodie“ spielt sie statt der Linie im gewählten Klang. „Linie aus Melodie“ (unten bei Zeile) dreht die Ringe auf die Melodietöne.</p></div>
+  <div class="grp"><span>Arpeggiator</span><div class="seg">
+    <button class="chip" data-k="arp" data-v="off">Aus</button>
+    <button class="chip" data-k="arp" data-v="up">Vom Zielton aufwärts</button></div>
+    <p class="hint">Vom Zielton aus erklingen die nächsten Akkordtöne aufwärts, jeder ein Viertel so lang wie der Akkord (bei einem ganzen Takt also Viertel). Gespielt werden nur 1, 3, 5 und 7. Eine Anspielung des nächsten Akkords ersetzt den letzten Ton, eine Verzierung hat in ihrem Takt Vorrang. Würde ein Ton den Tonumfang des Instruments verlassen, bleibt der Zielton liegen.</p></div>
   <div class="grp"><span>Tempo: <output id="tempoOut">120</output> BPM</span><input type="range" id="tempo" min="40" max="320" step="2" value="120" aria-label="Tempo"></div>
   <div class="grp"><span>Swing: <output id="swOut">64</output> %</span>
     <div class="seg"><button class="chip" data-k="swing">Swing an</button><input type="range" id="swr" min="50" max="75" value="64" aria-label="Swing-Anteil" style="flex:1"></div></div>
@@ -193,7 +202,8 @@ details.help ul{margin:6px 0 0;padding-left:20px}
     <button class="chip" data-k="ride">Ride-Becken</button>
     <button class="chip" data-k="countIn">Einzähler</button>
     <button class="chip" data-k="tie">Gleiche Töne halten</button>
-</div></div>
+</div>
+  <span style="margin-top:6px">Lautstärke der Begleitakkorde: <output id="cvOut">100</output> %</span><input type="range" id="cvol" min="0" max="200" step="5" value="100" aria-label="Lautstärke der Begleitakkorde"></div>
 </section>
 
 <section class="band tools" aria-label="Ringe bearbeiten">
@@ -206,6 +216,7 @@ details.help ul{margin:6px 0 0;padding-left:20px}
   <button class="btn" id="smooth" title="Jeweils den nächstliegenden Akkordton in die aktive Zeile drehen">Linie glätten</button>
   <button class="btn" id="gt3" title="Nur Terzen und Septimen, mit möglichst kleinen Schritten, Start auf der Terz">3-7-Linie ab Terz</button>
   <button class="btn" id="gt7" title="Nur Terzen und Septimen, mit möglichst kleinen Schritten, Start auf der Septime">3-7-Linie ab Septime</button>
+  <button class="btn" id="melLine" title="Jeden Ring auf den Melodieton am Anfang des Akkords drehen (oder den nächstliegenden Akkordton)">Linie aus Melodie</button>
   <button class="btn" id="shuffle">Zufällig drehen</button>
   <button class="btn" id="reset">Zurücksetzen</button>
   <button class="btn" id="undo" title="Strg+Z">↶ Rückgängig</button>
@@ -220,6 +231,7 @@ details.help ul{margin:6px 0 0;padding-left:20px}
       <li>Zeilennummer 1–5 links oder einen Ton anklicken aktiviert die Zeile (rot markiert). „Abspielen“ spielt die Töne dieser Zeile nacheinander, jeden so lang wie seinen Akkord.</li>
       <li>Akkordsymbol anklicken setzt den Startpunkt (▶). Mit gedrückter Maustaste über mehrere Akkordsymbole fahren markiert einen Bereich, der in Dauerschleife gespielt wird. Nochmal klicken oder Esc hebt die Markierung auf. Strg/⌘-Klick wählt einzelne Ringe zusätzlich. Ziehen an einem markierten Ring dreht alle markierten mit. Tasten: ↑ ↓ drehen, 1–5 Zeile, Leertaste abspielen, Strg+Z rückgängig.</li>
       <li>Doppelklick auf ein Akkordsymbol oder Klick auf das kleine ▾ öffnet die Akkordauswahl: Grundton und Akkordtyp wählen, der Akkord ersetzt den vorhandenen. „Rückgängig“ oder Strg+Z stellt ihn wieder her. Die geänderte Folge steht auch im Eingabefeld unten und lässt sich mit „In Liste speichern“ behalten.</li>
+      <li>Melodie: Bei Songs mit Melodie (MusicXML-Import mit Noten) lässt sie sich mitspielen oder allein abspielen. „Linie aus Melodie“ dreht jeden Ring so, dass in der aktiven Zeile der Melodieton am Anfang des Akkords steht, oder der nächstliegende Akkordton, wenn die Melodie dort keinen Akkordton hat.</li>
       <li>Unter jedem Ton steht seine Funktion im Akkord (1, ♭3, 5, ♭7, 9 …). Die Oktavlage beim Abspielen wird automatisch so gewählt, dass die Linie möglichst nah weitergeht.</li>
     </ul>
   </details>
@@ -269,7 +281,7 @@ const TR={C:[0,0],Bb:[1,2],Eb:[5,9]},NOTLBL={C:'klingend (C)',Bb:'B♭-Notation'
 const mod=(a,n)=>((a%n)+n)%n,norm=x=>mod(x+6,12)-6;
 const rowH=()=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--row'))||46;
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const DEF={notation:'Bb',sound:'tenor',t9:false,t11:false,t13:false,tempo:120,swing:true,swingRatio:64,comp:true,ride:true,countIn:true,tie:false,loop:false,reg:0,row:0,onlySel:false,apprSet:[],apprRand:false,ornSet:[],ornRand:false};
+const DEF={notation:'Bb',sound:'tenor',t9:false,t11:false,t13:false,tempo:120,swing:true,swingRatio:64,comp:true,ride:true,countIn:true,tie:false,loop:false,reg:0,row:0,onlySel:false,apprSet:[],apprRand:false,ornSet:[],ornRand:false,arp:'off',compVol:100,mel:'off'};
 const S=Object.assign({},DEF,store.get('vl-settings',{}));if(S.appr!==undefined){if(S.appr==='random'){S.apprSet=['above','below','encl','chrBelow','chrAbove'];S.apprRand=true}else if(S.appr&&S.appr!=='off')S.apprSet=[S.appr];delete S.appr}if(!Array.isArray(S.apprSet))S.apprSet=[];if(!Array.isArray(S.ornSet))S.ornSet=[];if(S.sound==='sax')S.sound='tenor';
 const save=()=>{const o={};for(const k in DEF)o[k]=S[k];store.set('vl-settings',o)};
 let song=null,off={},sel=new Set(),undo=[],lastSel=null,nowId=null,curPer=0;
@@ -462,14 +474,16 @@ function parseMusicXML(xml){
   const title=txt(d,'work-title')||txt(d,'movement-title');
   const parts=[...d.querySelectorAll('part')],part=parts.find(p=>p.querySelector('harmony'));
   if(!part)throw Error('In der MusicXML-Datei stehen keine Akkordsymbole.');
-  let div=1,beats=4,bt=4,last=null,tempo=null,firstBpb=null;const bars=[];
+  let div=1,beats=4,bt=4,last=null,tempo=null,firstBpb=null,mv=null,tr=0;const bars=[],mel=[];
   for(const m of part.querySelectorAll(':scope>measure')){
-    let pos=0,max=0;const hs=[];
+    let pos=0,max=0;const hs=[],mn=[];
     for(const el of m.children){
       const tag=el.tagName;
-      if(tag==='attributes'){const dv=txt(el,'divisions');if(dv)div=+dv;const t=el.querySelector('time');if(t){beats=+txt(t,'beats')||4;bt=+txt(t,'beat-type')||4}}
+      if(tag==='attributes'){const dv=txt(el,'divisions');if(dv)div=+dv;const tp=el.querySelector('transpose');if(tp)tr=(+txt(tp,'chromatic')||0)+12*(+txt(tp,'octave-change')||0);const t=el.querySelector('time');if(t){beats=+txt(t,'beats')||4;bt=+txt(t,'beat-type')||4}}
       else if(tag==='harmony'){const sym=harmSym(el);if(sym!==undefined)hs.push({pos:pos+(+txt(el,'offset')||0),sym})}
-      else if(tag==='note'){if(!el.querySelector('chord')&&!el.querySelector('grace'))pos+=+txt(el,'duration')||0}
+      else if(tag==='note'){if(!el.querySelector('chord')&&!el.querySelector('grace')){const du=+txt(el,'duration')||0,vo=txt(el,'voice')||'1';if(mv===null)mv=vo;
+        const pt=el.querySelector('pitch');if(vo===mv&&pt){const L=LET.indexOf(txt(pt,'step'));if(L>=0)mn.push({pos,du,m:12*(+txt(pt,'octave')+1)+NAT[L]+(+(txt(pt,'alter')||0))+tr,ts:[...el.querySelectorAll('tie')].some(x=>x.getAttribute('type')==='stop')})}
+        pos+=du}}
       else if(tag==='backup')pos-=+txt(el,'duration')||0;
       else if(tag==='forward')pos+=+txt(el,'duration')||0;
       else if(tag==='direction'||tag==='sound'){const sd=tag==='sound'?el:el.querySelector('sound[tempo]');if(sd&&sd.getAttribute('tempo')&&!tempo)tempo=Math.round(+sd.getAttribute('tempo'))}
@@ -483,10 +497,11 @@ function parseMusicXML(xml){
     hs.forEach(h=>{if(h.sym===null){last=null;return}ch.push({sym:h.sym,start:Math.min(Math.max(0,h.pos),len)})});
     const chords=ch.map((c,i)=>({sym:c.sym,beats:Math.round(((i+1<ch.length?ch[i+1].start:len)-c.start)/div*4)/4})).filter(c=>c.beats>0);
     if(hs.length){const lh=hs[hs.length-1];if(lh.sym!==null)last=lh.sym}
-    if(chords.length)bars.push({label:null,chords});
+    if(chords.length){bars.push({label:null,chords});const bi=bars.length-1;
+      mn.forEach(n=>{const o=Math.round(n.pos/div*12)/12,d=Math.round(n.du/div*12)/12,L=mel[mel.length-1];if(d<=0)return;if(n.ts&&L&&L[3]===n.m)L[2]=Math.round((L[2]+d)*12)/12;else mel.push([bi,o,d,n.m])})}
   }
   if(!bars.length)throw Error('In der MusicXML-Datei stehen keine Akkordsymbole.');
-  return[{title,bpb:firstBpb||4,tempo,bars}];
+  return[{title,bpb:firstBpb||4,tempo,bars,mel:mel.length?mel:null}];
 }
 async function unzipXml(buf){
   const dv=new DataView(buf),u8=new Uint8Array(buf);let e=-1;
@@ -579,7 +594,8 @@ const BUILTIN=[
 | G7 | G7 | G7 | G7 |
 | Dm | A7 | Dm | A7 |
 | F6 | D7 | Gm7 C7 | F6 |`},
- {id:'b-saints',title:'When the Saints Go Marching In',info:'Traditional · 16 Takte · F',tempo:160,text:
+ {id:'b-saints',title:'When the Saints Go Marching In',info:'Traditional · 16 Takte · F · mit Melodie',tempo:160,
+ mel:[[0,0,4,72],[1,1,1,65],[1,2,1,69],[1,3,1,70],[2,0,4,72],[3,1,1,65],[3,2,1,69],[3,3,1,70],[4,0,2,72],[4,2,2,69],[5,0,2,65],[5,2,2,69],[6,0,4,67],[7,1,1,69],[7,2,1,69],[7,3,1,67],[8,0,3,65],[8,3,1,65],[9,0,2,69],[9,2,2,72],[10,0,2,72],[10,2,1,72],[10,3,1,70],[11,0,1,70],[11,1,1,65],[11,2,1,69],[11,3,1,70],[12,0,2,72],[12,2,2,69],[13,0,2,65],[13,2,2,67],[14,0,4,65]],text:
 `| F6 | F6 | F6 | F6 |
 | F6 | F6 | C7 | C7 |
 | F6 | F7 | Bb6 | Bbm6 |
@@ -606,7 +622,7 @@ function loadSong(e,keepText){
   let p;try{p=parsePlain(e.text)}catch(err){msg('Fehler beim Lesen: '+err.message,true);return}
   if(!p.bars.length){msg('In dieser Akkordfolge wurden keine Akkorde erkannt.',true);return}
   stop();
-  song={id:e.id,title:e.title||p.title||'Ohne Titel',bpb:p.bpb,bars:p.bars};
+  song={id:e.id,title:e.title||p.title||'Ohne Titel',bpb:p.bpb,bars:p.bars,mel:Array.isArray(e.mel)&&e.mel.length?e.mel:null};
   song.bars.forEach(b=>b.chords.forEach(c=>Object.assign(c,parseChord(c.sym))));
   off={};sel.clear();undo=[];lastSel=null;
   const t=e.tempo||p.tempo;if(t){S.tempo=t;save();syncCtl()}
@@ -617,8 +633,9 @@ function loadSong(e,keepText){
 function importSongs(list){
   let first=null;
   list.forEach(s=>{
-    const e={id:'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),title:s.title,info:`${s.bars.length} Takte · eigener Import`,text:toText(s),tempo:s.tempo||null};
-    const i=USER.findIndex(x=>x.title===e.title);if(i>=0){e.id=USER[i].id;USER[i]=e}else USER.push(e);
+    const e={id:'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),title:s.title,text:toText(s),tempo:s.tempo||null,mel:s.mel||null};
+    const i=USER.findIndex(x=>x.title===e.title);if(!e.mel&&i>=0&&USER[i].mel)e.mel=USER[i].mel;if(!e.mel&&song&&song.mel&&song.title===e.title)e.mel=song.mel;
+    e.info=`${s.bars.length} Takte · ${e.mel?'mit Melodie · ':''}eigener Import`;if(i>=0){e.id=USER[i].id;USER[i]=e}else USER.push(e);
     first=first||e;
   });
   saveUser();loadSong(first);
@@ -765,6 +782,20 @@ function drawPicker(){
 }
 function closePicker(){$('#pk').hidden=true;pk=null}
 
+/* ---------- Melodie ---------- */
+function barStarts(){const a=[];let x=0;song.bars.forEach(b=>{a.push(x);x+=b.chords.reduce((s,c)=>s+c.beats,0)});return a}
+function chordStart(id,bs){const[bi,ci]=id.split('.').map(Number);let x=(bs||barStarts())[bi];for(let k=0;k<ci;k++)x+=song.bars[bi].chords[k].beats;return x}
+function melAbs(){if(!song||!song.mel)return[];const bs=barStarts();return song.mel.filter(n=>n[0]<bs.length).map(([b,o,d,m])=>({s:bs[b]+o,d,m}))}
+function melLine(){
+  if(!song)return;if(!song.mel){msg('Für diesen Song ist keine Melodie hinterlegt. Importiere eine MusicXML-Datei mit Melodienoten.',true);return}
+  const M=melAbs(),bs=barStarts();pushUndo();let hit=0,exact=0;
+  seqIds().forEach(id=>{const c=getChord(id),T=tonesOf(c),n=T.length,cs=chordStart(id,bs),ce=cs+c.beats;
+    const nt=M.find(x=>x.s<=cs+1e-6&&x.s+x.d>cs+1e-6)||M.find(x=>x.s>=cs-1e-6&&x.s<ce-1e-6);if(!nt)return;
+    const pc=mod(nt.m,12);let best=0,bw=99;T.forEach((t,i)=>{const d=Math.abs(norm(c.pc+t.s-pc));if(d<bw){bw=d;best=i}});
+    const o=off[id]||0,cur=mod(o+S.row,n);let dl=mod(best-cur,n);if(dl>n/2)dl-=n;off[id]=o+dl;hit++;if(bw===0)exact++});
+  render();tick();msg(`Linie aus der Melodie in Zeile ${S.row+1}: ${exact} von ${hit} Akkorden zeigen den Melodieton, die übrigen den nächstliegenden Akkordton. „Rückgängig“ stellt den vorigen Stand wieder her.`);
+}
+
 /* ---------- Klang ---------- */
 let paused=false,starting=false,ctx=null,master,revIn,noiseBuf,playing=null;
 function ensureAudio(){
@@ -854,8 +885,8 @@ function sampled(k,t,m,dur,vel,out){
 function pianoNote(t,m,dur,vel,out){if(!sampled('piano',t,m,dur,vel,out))piano(t,m,dur,vel,out)}
 function compChord(t,c,dur,out){
   const g3=c.T.find(x=>x.d===3||x.d===4||x.d===2),g7=c.T.find(x=>x.d===7||x.d===6)||c.T.find(x=>x.d===5);
-  const bp=c.bass?c.bass.pc:c.pc;pianoNote(t,36+mod(bp-36,12),dur*.95,.32,out);
-  [g3,g7].filter(Boolean).forEach(x=>pianoNote(t,52+mod(c.pc+x.s-52,12),dur*.95,.16,out));
+  const v=(S.compVol??100)/100;if(v<=0)return;const bp=c.bass?c.bass.pc:c.pc;pianoNote(t,36+mod(bp-36,12),dur*.95,.32*v,out);
+  [g3,g7].filter(Boolean).forEach(x=>pianoNote(t,52+mod(c.pc+x.s-52,12),dur*.95,.16*v,out));
 }
 function place(pcs,center){
   let prev=null;
@@ -873,7 +904,7 @@ function togglePause(){if(!playing||!ctx)return;if(paused){paused=false;ctx.resu
 async function play(repeat){
   if(!song)return;ensureAudio();if(!ctx){msg('Dieser Browser kann keinen Ton abspielen.',true);return}
   stop();
-  const need=[S.sound];if(S.comp&&S.sound!=='piano')need.push('piano');
+  const need=[S.sound];if((S.comp||S.mel==='with')&&S.sound!=='piano')need.push('piano');
   if(need.some(k=>!loading[k])){msg('Klänge werden geladen …');setPlayUI(true)}
   if(starting)return;starting=true;try{await Promise.all(need.map(loadInst))}finally{starting=false}if($('#msg').textContent==='Klänge werden geladen …')msg('');
   if(playing)return;if(!sequence().length)return;
@@ -916,6 +947,8 @@ const RANGE={piano:[21,108],tenor:[44,75],alto:[49,80]};
 const inR=n=>{const r=RANGE[S.sound]||RANGE.piano;return n>=r[0]&&n<=r[1]};
 function fitAppr(k,c,m){const L=[k,...S.apprSet.filter(x=>APPR.includes(x)&&x!==k)];for(const x of L){const a=apprNotes(x,c,m);if(a.length===2&&a.every(v=>v!==undefined&&inR(v)))return x}return null}
 const ORN=['lower','upper','tripBelow','tripAbove'];
+/* Arpeggiator: die nächsten drei Akkordtöne (nur 1, 3, 5, 7 bzw. deren Ersatz wie 6, sus4) oberhalb des Zieltons */
+function arpUp(c,m){const P=new Set(c.T.filter(t=>t.d<=7).map(t=>mod(c.pc+t.s,12))),out=[];for(let k=1;k<=24&&out.length<3;k++)if(P.has(mod(m+k,12)))out.push(m+k);return out}
 function neighbors(c,m,dir,n){const P=new Set(tonesOf(c).map(t=>mod(c.pc+t.s,12))),out=[];for(let k=1;k<24&&out.length<n;k++){const x=m+dir*k;if(P.has(mod(x,12)))out.push(x)}return out.length===n?out:null}
 /* plant einen Durchlauf ab Zeitpunkt t; bei Schleife wird der nächste Durchlauf vorab nahtlos angehängt */
 function makePlan(){
@@ -927,7 +960,7 @@ function makePlan(){
 }
 function schedulePass(P,t,plan){
   plan=plan||makePlan();const{seq,ms,ty}=plan,orn=plan.orn||[],orns=[];if(!seq.length){stop();return}
-  const spb=60/S.tempo,bus=P.bus,t0=t,notes=[],r=S.swing?S.swingRatio/100:.5,apprOn=S.apprSet.length>0;let prev=null;
+  const spb=60/S.tempo,bus=P.bus,t0=t,notes=[],arps=[],r=S.swing?S.swingRatio/100:.5,apprOn=S.apprSet.length>0;let prev=null;
   const addAppr=(k,c,m,st)=>{const ap=apprNotes(k,c,m);notes.push({t:st,m:ap[0],dur:spb*r},{t:st+spb*r,m:ap[1],dur:spb*(1-r)})};
   seq.forEach((x,i)=>{
     const dur=x.beats*spb,m=ms[i],ak=i===0?(ty[0]&&plan.lead?fitAppr(ty[0],seq[seq.length-1].c,m):null):(ty[i]&&prev?fitAppr(ty[i],seq[i-1].c,m):null);
@@ -938,6 +971,7 @@ function schedulePass(P,t,plan){
     }
     else if(!apprOn&&S.tie&&prev&&prev.m===m)prev.dur+=dur;else{prev={t,m,dur};notes.push(prev)}
     if(orn[i])orns.push({n:prev,t,m,c:x.c,ty:orn[i]});
+    if(S.arp==='up'&&prev&&Math.abs(prev.t-t)<.001)arps.push({n:prev,t,D:dur,c:x.c,m});
     if(S.comp)compChord(t,x.c,dur,bus);
     at(P,t,()=>markNow(x.id));
     t+=dur;
@@ -950,8 +984,18 @@ function schedulePass(P,t,plan){
   orns.forEach(o=>{const n=o.n,b2=o.t+spb,b3=b2+spb,e=n.t+n.dur;if(!notes.includes(n)||n.t>o.t+.001||e<b3+.001)return;
     const q=spb/3,mk=k=>{if(k==='tripBelow'||k==='tripAbove'){const nb=neighbors(o.c,o.m,k==='tripAbove'?1:-1,3);return nb&&[{t:b2,m:nb[2],dur:q},{t:b2+q,m:nb[1],dur:q},{t:b2+2*q,m:nb[0],dur:q}]}
       const nb=neighbors(o.c,o.m,k==='upper'?1:-1,1);return nb&&[{t:b2,m:nb[0],dur:spb}]};
-    for(const k of [o.ty,...S.ornSet.filter(x=>ORN.includes(x)&&x!==o.ty)]){const ad=mk(k);if(ad&&ad.every(a=>inR(a.m))){n.dur=b2-n.t;notes.push(...ad,{t:b3,m:o.m,dur:e-b3});return}}});
-  notes.forEach(n=>{if(!sampled(S.sound,n.t,n.m,n.dur,.8,bus))(S.sound==='piano'?piano(n.t,n.m,n.dur,.5,bus):sax(n.t,n.m,n.dur,.3,bus))});
+    for(const k of [o.ty,...S.ornSet.filter(x=>ORN.includes(x)&&x!==o.ty)]){const ad=mk(k);if(ad&&ad.every(a=>inR(a.m))){n.dur=b2-n.t;n._orn=true;notes.push(...ad,{t:b3,m:o.m,dur:e-b3});return}}});
+  /* Arpeggiator: Zielton und die drei nächsten Akkordtöne aufwärts, je ein Viertel der Akkordlänge */
+  arps.forEach(a=>{const n=a.n;if(n._orn||!notes.includes(n))return;const e=n.t+n.dur,up=[a.m,...arpUp(a.c,a.m)];if(up.length<4||!up.every(inR))return;
+    const seg=a.D/4,sw=S.swing&&Math.abs(seg-spb/2)<.001,pos=k=>k>=4?a.t+a.D:sw?a.t+Math.floor(k/2)*spb+(k%2?spb*r:0):a.t+k*seg;
+    for(let k=0;k<4;k++){const st=pos(k);if(st>=e-.001)break;const d=Math.min(pos(k+1),e)-st;if(k===0)n.dur=d;else notes.push({t:st,m:up[k],dur:d})}});
+  /* Melodie: Ausschnitt dieses Durchlaufs, Achtel auf der Zählzeit-Mitte swingen mit */
+  const melOn=S.mel!=='off'&&song.mel;
+  if(melOn){const B0=chordStart(seq[0].id),len=seq.reduce((a,x)=>a+x.beats,0),sw=S.swing?r:.5,inst=S.mel==='solo'?S.sound:'piano',
+    bt=x=>{const f=Math.floor(x+1e-6),fr=x-f;return f+(Math.abs(fr-.5)<.01?sw:fr)};
+    melAbs().forEach(n=>{if(n.s<B0-1e-6||n.s>=B0+len-1e-6)return;const a=bt(n.s-B0),e=Math.min(len,bt(n.s-B0+n.d)),st=t0+a*spb,du=(e-a)*spb;if(du<=0)return;
+      if(!sampled(inst,st,n.m,du,.75,bus))pianoNote(st,n.m,du,.5,bus)})}
+  if(!(melOn&&S.mel==='solo'))notes.forEach(n=>{if(!sampled(S.sound,n.t,n.m,n.dur,.8,bus))(S.sound==='piano'?piano(n.t,n.m,n.dur,.5,bus):sax(n.t,n.m,n.dur,.3,bus))});
   if(S.ride){const total=Math.round((end-t0)/spb),sw=S.swing?S.swingRatio/100:.5;
     for(let b=0;b<total;b++){const tb=t0+b*spb;cymbal(tb,.05,6500,.12,bus);if(b%2===1){cymbal(tb+sw*spb,.03,6500,.08,bus);cymbal(tb,.03,8000,.02,bus)}}}
   at(P,end-spb*1.5-.5,()=>{if(S.loop)schedulePass(P,end,next&&next.lead?next:null);else at(P,end+.04,()=>{if(!S.loop)stop()})});
@@ -968,7 +1012,7 @@ function syncCtl(){
   $$('[data-or]').forEach(b=>{const v=b.dataset.or;b.setAttribute('aria-pressed',String(v==='off'?!S.ornSet.length:S.ornSet.includes(v)))});
   $$('[data-ap]').forEach(b=>{const v=b.dataset.ap;b.setAttribute('aria-pressed',String(v==='off'?!S.apprSet.length:S.apprSet.includes(v)))});
   $$('[data-k]').forEach(b=>{const k=b.dataset.k;b.setAttribute('aria-pressed',String(b.dataset.v!==undefined?String(S[k])===b.dataset.v:!!S[k]))});
-  $('#tempo').value=S.tempo;$('#tempoOut').textContent=S.tempo;$('#swr').value=S.swingRatio;$('#swOut').textContent=S.swingRatio;
+  $('#tempo').value=S.tempo;$('#tempoOut').textContent=S.tempo;$('#swr').value=S.swingRatio;$('#cvol').value=S.compVol??100;$('#cvOut').textContent=S.compVol??100;$('#swOut').textContent=S.swingRatio;
 }
 document.addEventListener('click',e=>{
   const ab=e.target.closest('[data-ap]');
@@ -997,11 +1041,13 @@ $('#selAll').onclick=()=>{allIds().forEach(i=>sel.add(i));render()};
 $('#selNone').onclick=()=>{sel.clear();render()};
 $('#smooth').onclick=()=>{ensureAudio();smooth()};
 $('#gt3').onclick=()=>{ensureAudio();guideLine(3)};
+$('#melLine').onclick=()=>{ensureAudio();melLine()};
 $('#gt7').onclick=()=>{ensureAudio();guideLine(7)};
 $('#shuffle').onclick=()=>{if(!song)return;ensureAudio();pushUndo();allIds().forEach(id=>{off[id]=Math.floor(Math.random()*tonesOf(getChord(id)).length)});render();tick()};
 $('#reset').onclick=()=>{pushUndo();off={};render()};
 $('#undo').onclick=doUndo;
 $('#tempo').oninput=e=>{S.tempo=+e.target.value;$('#tempoOut').textContent=S.tempo;save();songInfo()};
+$('#cvol').oninput=e=>{S.compVol=+e.target.value;$('#cvOut').textContent=S.compVol;save()};
 $('#swr').oninput=e=>{S.swingRatio=+e.target.value;$('#swOut').textContent=S.swingRatio;save()};
 document.addEventListener('keydown',e=>{
   if(!$('#pk').hidden){if(e.key==='Escape')closePicker();return}
@@ -1077,7 +1123,7 @@ function fromEditor(){
   try{const ti=$('#edTitle').value.trim(),r=importText(text,ti);if(ti&&r.length===1&&!/irealb(ook)?:|<score-partwise/.test(text))r[0].title=ti;return r}catch(err){msg(err.message,true);return null}
 }
 $('#apply').onclick=()=>{const r=fromEditor();if(!r)return;if(r.length>1){importSongs(r);return}
-  loadSong({id:'tmp',title:r[0].title,text:toText(r[0]),tempo:r[0].tempo},true);msg(`„${r[0].title}“ übernommen (${r[0].bars.length} Takte). Zum Behalten „In Liste speichern“ klicken.`)};
+  loadSong({id:'tmp',title:r[0].title,text:toText(r[0]),tempo:r[0].tempo,mel:r[0].mel||(song&&song.title===r[0].title?song.mel:null)},true);msg(`„${r[0].title}“ übernommen (${r[0].bars.length} Takte). Zum Behalten „In Liste speichern“ klicken.`)};
 $('#saveSong').onclick=()=>{const r=fromEditor();if(r)importSongs(r)};
 
 try{COMBO=parseIRealLinks(COMBO_LINK).map((s,i)=>({id:'c'+i,title:s.title,info:`${s.bars.length} Takte · Combo-Liste`,text:toText(s),tempo:s.tempo}))}catch(e){COMBO=[]}
