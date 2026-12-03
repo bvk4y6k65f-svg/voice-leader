@@ -124,6 +124,17 @@ details.help ul{margin:6px 0 0;padding-left:20px}
 @media(max-width:600px){:root{--row:42px}.cell b{font-size:20px}.btn.pri{min-width:0;flex:1 1 100%}}
 @media(prefers-reduced-motion:reduce){.strip.snap{transition:none}}
 [data-ap],[data-or]{touch-action:manipulation}
+#charlie.live{background:var(--red);border-color:var(--red);color:#fff;animation:vcp 1.6s ease-in-out infinite}
+@keyframes vcp{50%{box-shadow:0 0 0 6px rgb(215 38 61/.25)}}
+@media(prefers-reduced-motion:reduce){#charlie.live{animation:none}}
+.vc{position:fixed;right:14px;bottom:14px;z-index:90;width:min(380px,calc(100vw - 28px));max-height:75vh;overflow:auto;background:var(--pan);border:1px solid var(--ln);border-radius:14px;box-shadow:0 10px 34px rgb(0 0 0/.32);padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.vc[hidden]{display:none}
+.vch{display:flex;align-items:center;gap:8px}.vch b{font:700 20px 'Barlow Condensed',sans-serif}.vch #vcSt{color:var(--mut);font-size:13px;flex:1}
+.vch .btn{min-height:34px;padding:0 10px;font-size:14px}
+.vcx{border:0;background:none;font-size:22px;cursor:pointer;color:var(--mut);min-width:34px;min-height:34px}
+.vcheard{margin:0;color:var(--mut);font-style:italic;min-height:1.2em}.vcsaid{margin:0;font-weight:600}
+.vcl{font-size:14px;color:var(--mut);display:flex;gap:6px;align-items:center}
+.vc details{font-size:14px;color:var(--mut)}.vc details ul{margin:4px 0 0;padding-left:18px}.vc details li{margin-bottom:3px}
 .sym .ed{position:absolute;right:0;top:0;bottom:0;width:18px;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--mut);cursor:pointer}
 .sym .ed:hover{color:var(--ink)}.ring.sel .sym .ed{color:var(--bg)}
 .pk{position:fixed;inset:0;z-index:100;background:rgb(0 0 0/.45);display:flex;align-items:center;justify-content:center;padding:16px}
@@ -148,6 +159,7 @@ details.help ul{margin:6px 0 0;padding-left:20px}
     <button class="btn" id="pause" title="Pause / Fortsetzen (Leertaste)" disabled>⏸ Pause</button>
     <button class="btn" id="again" title="Von vorn abspielen">↻ Nochmal</button>
     <button class="btn" data-k="loop" aria-pressed="false" title="Endlos wiederholen">⟲ Schleife</button>
+    <button class="btn" id="charlie" aria-pressed="false" title="Sprachsteuerung: Charlie">🎙 Charlie</button>
   </div>
 </header>
 
@@ -233,6 +245,7 @@ details.help ul{margin:6px 0 0;padding-left:20px}
       <li>Zeilennummer 1–5 links oder einen Ton anklicken aktiviert die Zeile (rot markiert). „Abspielen“ spielt die Töne dieser Zeile nacheinander, jeden so lang wie seinen Akkord.</li>
       <li>Akkordsymbol anklicken setzt den Startpunkt (▶). Mit gedrückter Maustaste über mehrere Akkordsymbole fahren markiert einen Bereich, der in Dauerschleife gespielt wird. Nochmal klicken oder Esc hebt die Markierung auf. Strg/⌘-Klick wählt einzelne Ringe zusätzlich. Ziehen an einem markierten Ring dreht alle markierten mit. Tasten: ↑ ↓ drehen, 1–5 Zeile, Leertaste abspielen, Strg+Z rückgängig.</li>
       <li>Doppelklick auf ein Akkordsymbol oder Klick auf das kleine ▾ öffnet die Akkordauswahl: Grundton und Akkordtyp wählen, der Akkord ersetzt den vorhandenen. „Rückgängig“ oder Strg+Z stellt ihn wieder her. Die geänderte Folge steht auch im Eingabefeld unten und lässt sich mit „In Liste speichern“ behalten.</li>
+      <li>Charlie (🎙 oben): Sprachsteuerung. „Charlie“ sagen und dann den Wunsch, z. B. „Charlie, Terzen und Arpeggiator abwärts“. Befehle lassen sich im Charlie-Fenster auch eintippen; dort steht die Liste aller Befehle. Funktioniert in Chrome, Edge und Safari.</li>
       <li>Melodie: Bei Songs mit Melodie (MusicXML-Import mit Noten) lässt sie sich mitspielen oder allein abspielen. „Linie aus Melodie“ dreht jeden Ring so, dass in der aktiven Zeile der Melodieton am Anfang des Akkords steht, oder der nächstliegende Akkordton, wenn die Melodie dort keinen Akkordton hat.</li>
       <li>Unter jedem Ton steht seine Funktion im Akkord (1, ♭3, 5, ♭7, 9 …). Die Oktavlage beim Abspielen wird automatisch so gewählt, dass die Linie möglichst nah weitergeht.</li>
     </ul>
@@ -274,6 +287,27 @@ details.help ul{margin:6px 0 0;padding-left:20px}
   <div id="pkQ"></div>
   <div class="tp" id="pkF" style="margin-top:8px"></div>
 </div></div>
+<div class="vc" id="vc" hidden role="dialog" aria-label="Charlie, Sprachsteuerung">
+  <div class="vch"><b>🎙 Charlie</b><span id="vcSt">Mikrofon aus</span><button class="btn" id="vcMic">Mikrofon an</button><button class="vcx" id="vcX" aria-label="Charlie schließen">×</button></div>
+  <p id="vcHeard" class="vcheard"></p>
+  <p id="vcSaid" class="vcsaid" aria-live="polite"></p>
+  <form id="vcF"><input type="text" id="vcIn" placeholder="Oder tippen: z. B. Arpeggiator abwärts" aria-label="Befehl für Charlie" autocomplete="off"></form>
+  <label class="vcl"><input type="checkbox" id="vcSpeak"> Antworten vorlesen</label>
+  <details id="vcHelp"><summary>Was Charlie versteht</summary><ul>
+    <li><b>Abspielen:</b> „spiel“, „spiel Zeile 2 ab Takt 9“, „Takt 5 bis 8“ (Schleife), „ganzes Stück“, „Pause“, „weiter“, „stopp“</li>
+    <li><b>Songs:</b> „lade Autumn Leaves“, „spiel Blue Bossa“</li>
+    <li><b>Linien:</b> „Terzen“, „Septimen“, „Quinten“, „Grundtöne“, „3-7-Linie ab Septime“, „glätten“, „Linie aus Melodie“, „zufällig drehen“, „zurücksetzen“, „rückgängig“</li>
+    <li><b>Tempo:</b> „Tempo 140“, „schneller“, „etwas langsamer“, „Swing 60“, „gerade Achtel“</li>
+    <li><b>Anspielung:</b> „Anspielung von oben“, „chromatisch von unten“, „Umspielung dazu“, „Anspielung zufällig“, „Anspielung aus“</li>
+    <li><b>Verzierung:</b> „Nachbarton oben“, „Triole von unten“, „Verzierung aus“</li>
+    <li><b>Arpeggiator:</b> „Arpeggiator aufwärts / abwärts / auf und ab / aus“</li>
+    <li><b>Melodie:</b> „Melodie mitspielen“, „nur Melodie“, „Melodie aus“</li>
+    <li><b>Klang:</b> „Tenorsax“, „Altsax“, „Klavier“, „B-Instrument“, „klingend“, „Lage tief“, „9 und 13 an“, „Optionstöne aus“</li>
+    <li><b>Begleitung:</b> „Begleitung leiser“, „Begleitung 50 Prozent“, „Becken aus“, „Einzähler an“, „Schleife an“</li>
+    <li><b>Sonst:</b> „was ist eingestellt?“, „Hilfe“, „Charlie, schlaf“ (Mikrofon aus)</li>
+    <li>Mehreres auf einmal geht mit „und“: „Charlie, Terzen, Arpeggiator abwärts und spiel“.</li>
+  </ul></details>
+</div>
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -283,7 +317,7 @@ const TR={C:[0,0],Bb:[1,2],Eb:[5,9]},NOTLBL={C:'klingend (C)',Bb:'B♭-Notation'
 const mod=(a,n)=>((a%n)+n)%n,norm=x=>mod(x+6,12)-6;
 const rowH=()=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--row'))||46;
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const DEF={notation:'Bb',sound:'tenor',t9:false,t11:false,t13:false,tempo:120,swing:true,swingRatio:64,comp:true,ride:true,countIn:true,tie:false,loop:false,reg:0,row:0,onlySel:false,apprSet:[],apprRand:false,ornSet:[],ornRand:false,arp:'off',compVol:100,mel:'off'};
+const DEF={notation:'Bb',sound:'tenor',t9:false,t11:false,t13:false,tempo:120,swing:true,swingRatio:64,comp:true,ride:true,countIn:true,tie:false,loop:false,reg:0,row:0,onlySel:false,apprSet:[],apprRand:false,ornSet:[],ornRand:false,arp:'off',compVol:100,mel:'off',vcSpeak:true};
 const S=Object.assign({},DEF,store.get('vl-settings',{}));if(S.appr!==undefined){if(S.appr==='random'){S.apprSet=['above','below','encl','chrBelow','chrAbove'];S.apprRand=true}else if(S.appr&&S.appr!=='off')S.apprSet=[S.appr];delete S.appr}if(!Array.isArray(S.apprSet))S.apprSet=[];if(!Array.isArray(S.ornSet))S.ornSet=[];if(S.sound==='sax')S.sound='tenor';
 const save=()=>{const o={};for(const k in DEF)o[k]=S[k];store.set('vl-settings',o)};
 let song=null,off={},sel=new Set(),undo=[],lastSel=null,nowId=null,curPer=0;
@@ -1133,6 +1167,172 @@ $('#apply').onclick=()=>{const r=fromEditor();if(!r)return;if(r.length>1){import
 $('#saveSong').onclick=()=>{const r=fromEditor();if(r)importSongs(r)};
 
 try{COMBO=parseIRealLinks(COMBO_LINK).map((s,i)=>({id:'c'+i,title:s.title,info:`${s.bars.length} Takte · Combo-Liste`,text:toText(s),tempo:s.tempo}))}catch(e){COMBO=[]}
+/* ---------- Charlie: Sprachsteuerung ---------- */
+const VC={on:false,awake:0,speaking:false,duckT:null};let rec=null;
+const WAKE_RE=/(?:^|[\s,.!?])(charlie|charly|charli|charley|carly|carlie|sharly|sharlie|tscharlie|tscharli|tschalli|tschali|scharli|schalli|schali|chali)(?=[\s,.!?]|$)/i;
+const NUMW={null:0,ein:1,eins:1,zwei:2,zwo:2,drei:3,vier:4,'fünf':5,sechs:6,sieben:7,acht:8,neun:9,zehn:10,elf:11,'zwölf':12,dreizehn:13,vierzehn:14,'fünfzehn':15,sechzehn:16,siebzehn:17,achtzehn:18,neunzehn:19,zwanzig:20,dreissig:30,vierzig:40,'fünfzig':50,sechzig:60,siebzig:70,achtzig:80,neunzig:90};
+function wNum(w){if(w in NUMW)return NUMW[w];let m=/^(.*?)hundert(.*)$/.exec(w);if(m){const h=m[1]?wNum(m[1]):1,r=m[2]?wNum(m[2]):0;return h*100+r}
+  m=/^(.+?)und(.+)$/.exec(w);if(m){const a=wNum(m[1]),b=wNum(m[2]);if(a<10&&b>=20&&b<100)return a+b}return NaN}
+function vcNorm(t){
+  let s=' '+String(t).toLowerCase().replace(/ß/g,'ss')+' ';
+  s=s.replace(/[„“"'!?;:()]/g,' ').replace(/(\d)\s*[-–\/]\s*(\d)/g,'$1 $2').replace(/[-–]/g,' ').replace(/\.(?!\d)/g,' ');
+  s=s.replace(/[a-zäöü]+/g,w=>{if(/^ein(e|en|em|er)?$/.test(w)&&w!=='eins')return w;const n=wNum(w);return isNaN(n)?w:String(n)});
+  s=s.replace(/\b([1-9])00 (\d{1,2})\b/g,(m,a,b)=>String(+a*100+ +b)).replace(/\bauf und ab\b/g,'aufundab').replace(/\s+/g,' ').trim();
+  return s;
+}
+const FILL=/(?:^| )(bitte|mal|doch|jetzt|gerne?|kannst du|könntest du|würdest du|ich möchte|ich will|ich hätte gern|mach|mache|stell|stelle|setz|setze|schalt|schalte|schalte mir|mir|uns|noch|so|ok|okay|hey|hallo)(?= |$)/g;
+const SOUN={piano:'Klavier',tenor:'Tenorsax',alto:'Altsax'},NOTN={C:'klingend',Bb:'B-Instrument',Eb:'Es-Instrument'};
+const APN={above:'2 Tonleitertöne von oben',below:'2 Tonleitertöne von unten',encl:'Umspielung',chrBelow:'chromatisch von unten',chrAbove:'chromatisch von oben'};
+const ORNN={lower:'tieferer Nachbarton',upper:'höherer Nachbarton',tripBelow:'Triole von unten',tripAbove:'Triole von oben'};
+const ARPN={off:'aus',up:'aufwärts',down:'abwärts',alt:'abwechselnd auf und ab'},MELN={off:'aus',with:'wird mitgespielt',solo:'allein, ohne Linie'};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const SSTOP=new Set(['zeile','takt','ab','bis','von','vorne','nochmal','melodie','schleife','das','den','die','der','dem','mit','und','tempo','einmal','los','stück','song','titel','bitte','mal','vom','anfang','nur','allein','linie','bitte','jetzt','noch','zeilen','terzen','septimen','quinten','grundtöne']);
+function findSongQ(q,th){
+  const toks=vcNorm(q).split(' ').filter(w=>w.length>=3&&!SSTOP.has(w)&&!/^\d+$/.test(w));if(!toks.length)return null;
+  let best=null,bs=0;
+  [...USER,...COMBO,...BUILTIN].forEach(e=>{const tw=vcNorm(e.title).split(' ').filter(w=>w.length>=3);if(!tw.length)return;
+    const hit=toks.filter(w=>tw.some(x=>x===w||(Math.min(x.length,w.length)>=4&&(x.startsWith(w)||w.startsWith(x))))).length;
+    const sc=(hit/toks.length+hit/tw.length)/2;if(sc>bs){bs=sc;best=e}});
+  return bs>=th?best:null;
+}
+function degreeLine(ds){
+  if(!song)return 0;pushUndo();let n=0;
+  seqIds().forEach(id=>{const c=getChord(id),T=tonesOf(c),L=T.length;let ix=-1;for(const d of ds){ix=T.findIndex(t=>t.d===d);if(ix>=0)break}if(ix<0)return;
+    const o=off[id]||0,cur=mod(o+S.row,L);let dl=mod(ix-cur,L);if(dl>L/2)dl-=L;off[id]=o+dl;n++});
+  render();tick();return n;
+}
+function selBars(a,b){
+  const ids=allIds().filter(id=>{const bi=+id.split('.')[0];return bi>=a-1&&bi<=(b||a)-1});if(!ids.length)return false;
+  sel=new Set(b&&b>a?ids:[ids[0]]);markSel();if(b&&b>a&&!S.loop){S.loop=true;loopAuto=true;save();syncCtl()}return true;
+}
+function statusText(){
+  const ap=S.apprSet.length?S.apprSet.map(x=>APN[x]).join(' und ')+(S.apprRand?', zufällig':''):'aus';
+  const or=S.ornSet.length?S.ornSet.map(x=>ORNN[x]).join(' und ')+(S.ornRand?', zufällig':''):'aus';
+  return `${song?song.title:'Kein Song geladen'}. Zeile ${S.row+1}, Tempo ${S.tempo}, ${SOUN[S.sound]}, Notation ${NOTN[S.notation]}, Lage ${['tief','mittel','hoch'][S.reg+1]}. Anspielung ${ap}. Verzierung ${or}. Arpeggiator ${ARPN[S.arp]||'aus'}. Melodie ${MELN[S.mel]||'aus'}. Begleitung ${S.comp?S.compVol+' Prozent':'aus'}${S.loop?'. Schleife an':''}.`;
+}
+function vcSeg(s0,F){
+  const s=(' '+s0+' ').replace(FILL,' ').replace(/\s+/g,' ').trim(),R=[];if(!s)return null;
+  const has=re=>re.test(s),sk=(k,v)=>{S[k]=v;save();syncCtl()};
+  const onoff=()=>/(?:^| )(aus|ausschalten|ausmachen|weg|deaktivieren|stumm|ohne|nicht|keine?|abschalten)(?= |$)/.test(s)?false:/(?:^| )(an|ein|einschalten|anmachen|aktivieren|dazu|mit|anschalten)(?= |$)/.test(s)?true:null;
+  /* Sprachsteuerung beenden, Hilfe, Status */
+  if(has(/\b(schlaf|tschüss|ruhe|nicht mehr zuhören|hör auf zuzuhören|mikrofon aus|mikro aus|feierabend)\b/)){vcStop();R.push('Okay, ich höre nicht mehr zu.');return R}
+  if(has(/\b(hilfe|was kannst du|befehle|was verstehst du)\b/)){const d=$('#vcHelp');if(d)d.open=true;R.push('Zum Beispiel: Tempo 140. Arpeggiator abwärts. Anspielung chromatisch von unten. Terzen. Spiel ab Takt 9. Die ganze Liste steht im Charlie-Fenster.');return R}
+  if(has(/\b(status|was ist eingestellt|wie ist .*eingestellt|einstellungen vorlesen|zusammenfassung)\b/)){R.push(statusText());return R}
+  if(has(/\b(zurücksetzen|reset|alles auf anfang)\b/)){pushUndo();off={};render();R.push('Ringe zurückgesetzt.')}
+  else if(has(/\b(rückgängig|undo)\b/)){doUndo();R.push('Rückgängig gemacht.')}
+  /* Song laden */
+  let q=null,strong=false,m=/(?:^| )(lade|lad|öffne|nimm|wechsel zu|song|stück|titel|standard)( .+)$/.exec(s);
+  if(m){q=m[2];strong=true}else{m=/(?:^| )(spiel|spiele|spielen)( .+)$/.exec(s);if(m)q=m[2]}
+  if(q){const e=findSongQ(q,strong?.4:.6);if(e){loadSong(e);R.push(`${e.title} geladen.`)}else if(strong)R.push(`Den Song „${q.trim()}“ habe ich nicht gefunden.`)}
+  /* Transport */
+  if(has(/\bpause\b/)){if(playing&&!paused)togglePause();R.push('Pause.')}
+  if(has(/\b(weiter|fortsetzen|weitermachen)\b/)&&playing&&paused){togglePause();R.push('Weiter.')}
+  if(has(/\b(stopp?|halt|anhalten|aufhören|beenden|ende)\b/)){stop();F.stop=true;R.push('Gestoppt.')}
+  /* Tempo und Swing */
+  m=/\btempo\b\D*?(\d+)/.exec(s)||/(\d+) ?(bpm|schläge)/.exec(s);
+  if(m){S.tempo=clamp(+m[1],40,320);save();syncCtl();songInfo();R.push(`Tempo ${S.tempo}.`)}
+  else if(has(/\b(schneller|langsamer)\b/)){const d=(has(/\b(viel|deutlich|ordentlich)\b/)?20:has(/\b(etwas|bisschen|wenig)\b/)?5:10)*(has(/\bschneller\b/)?1:-1);S.tempo=clamp(S.tempo+d,40,320);save();syncCtl();songInfo();R.push(`Tempo ${S.tempo}.`)}
+  if(has(/\bswing\b/)){m=/(\d+)/.exec(s);if(m){S.swingRatio=clamp(+m[1],50,75);S.swing=true;R.push(`Swing ${S.swingRatio} Prozent.`)}else{const o=onoff();S.swing=o===null?!S.swing:o;R.push(S.swing?'Swing an.':'Swing aus, gerade Achtel.')}save();syncCtl()}
+  else if(has(/\b(gerade achtel|gerade spielen|straight)\b/)){sk('swing',false);R.push('Gerade Achtel.')}
+  /* Begleitung und Wiedergabe */
+  if(has(/\b(begleitung|begleitakkorde|akkorde|klavierbegleitung|comping|hintergrund)\b/)&&!has(/\b(arpegg|terzen|septimen|ersetz)/)){
+    if(has(/\b(lauter|leiser)\b/)){S.comp=true;S.compVol=clamp((S.compVol??100)+(has(/\blauter\b/)?25:-25),0,200);R.push(`Begleitung ${S.compVol} Prozent.`)}
+    else if((m=/(\d+)/.exec(s))){S.comp=true;S.compVol=clamp(+m[1],0,200);R.push(`Begleitung ${S.compVol} Prozent.`)}
+    else{const o=onoff();S.comp=o===null?!S.comp:o;R.push(S.comp?'Begleitung an.':'Begleitung aus.')}save();syncCtl()}
+  const tg=(re,k,an,aus)=>{if(has(re)){const o=onoff();sk(k,o===null?!S[k]:o);R.push(S[k]?an:aus)}};
+  tg(/\b(ride|becken|schlagzeug|drums?)\b/,'ride','Becken an.','Becken aus.');
+  tg(/\b(einzähler|vorzähler|einzählen|anzählen)\b/,'countIn','Einzähler an.','Einzähler aus.');
+  tg(/\b(schleife|endlos|loop|wiederholen)\b/,'loop','Schleife an.','Schleife aus.');
+  tg(/\b(gleiche töne|töne halten|halten)\b/,'tie','Gleiche Töne werden gehalten.','Gleiche Töne werden neu angespielt.');
+  /* Melodie */
+  if(has(/\b(linie aus (der )?melodie|melodielinie|melodietöne|ringe auf (die )?melodie)\b/)){if(song&&song.mel){melLine();R.push('Linie aus der Melodie gesetzt.')}else R.push('Für diesen Song ist keine Melodie hinterlegt.')}
+  else if(has(/\bmelodie\b/)){const o=onoff();const v=has(/\b(allein|nur|solo|ohne linie)\b/)?'solo':o===false?'off':'with';sk('mel',v);R.push(`Melodie ${MELN[v]}.`+(v!=='off'&&!(song&&song.mel)?' Für diesen Song ist aber keine Melodie hinterlegt.':''))}
+  /* Arpeggiator */
+  if(has(/\b(arpegg\w*|akkordbrechung|gebrochene? akkorde?)\b/)){const v=has(/\b(aus|weg|ohne|keine?n?)\b/)?'off':has(/\b(aufundab|abwechselnd|wechselnd|hin und her|wechselweise)\b/)?'alt':has(/\b(abwärts|runter|nach unten|absteigend|ab)\b/)?'down':'up';sk('arp',v);R.push(`Arpeggiator ${ARPN[v]}.`)}
+  /* Verzierungen */
+  if(has(/\b(verzierung|verzierungen|nachbarton|nachbartöne|triole|triolen)\b/)){
+    if(onoff()===false){S.ornSet=[];S.ornRand=false;R.push('Verzierungen aus.')}
+    else{const up=has(/\b(oben|höher|höheren|darüber|oberen?)\b/),dn=has(/\b(unten|tiefer|tieferen|darunter|unteren?)\b/),tri=has(/\btriolen?\b/);
+      if(has(/\b(zufall|zufällig|gemischt)\b/)){S.ornRand=true;if(!S.ornSet.length)S.ornSet=[...ORN];R.push('Verzierungen zufällig gemischt.')}
+      else{const v=tri?(up&&!dn?'tripAbove':'tripBelow'):(up&&!dn?'upper':'lower');S.ornSet=has(/\b(dazu|zusätzlich|auch|plus)\b/)?[...new Set([...S.ornSet,v])]:[v];R.push(`Verzierung ${S.ornSet.map(x=>ORNN[x]).join(' und ')}.`)}}
+    save();syncCtl()}
+  /* Anspielungen */
+  if(has(/\b(anspielung|anspielungen|anspielen|umspielung|umspielen|chromatisch|approach|tonleitertöne)\b/)){
+    if(onoff()===false){S.apprSet=[];S.apprRand=false;R.push('Anspielungen aus.')}
+    else if(has(/\b(zufall|zufällig|gemischt)\b/)){S.apprRand=true;if(!S.apprSet.length)S.apprSet=[...APPR];R.push('Anspielungen zufällig gemischt.')}
+    else{const ob=has(/\b(oben|darüber|von oben)\b/);const v=has(/\bumspiel/)?'encl':has(/\bchromatisch\b/)?(ob?'chrAbove':'chrBelow'):(ob?'above':'below');
+      S.apprSet=has(/\b(dazu|zusätzlich|auch|plus)\b/)?[...new Set([...S.apprSet,v])]:[v];R.push(`Anspielung ${S.apprSet.map(x=>APN[x]).join(' und ')}.`)}
+    save();syncCtl()}
+  /* Klang und Notation */
+  if(!has(/\b(begleitung|melodie)\b/)){let v=null;if(has(/\b(klavier|piano)\b/))v='piano';else if(has(/\btenor( ?sax\w*)?\b/)&&!has(/notation/))v='tenor';else if(has(/\b(alt ?sax\w*|altsaxophon|alt)\b/)&&!has(/notation/))v='alto';
+    if(v){sk('sound',v);loadInst(v);R.push(`Klang ${SOUN[v]}.`)}}
+  {let v=null;if(has(/\b(klingend|konzert|c notation|in c)\b/))v='C';else if(has(/\b(b|be|bb|bes) ?(instrument|notation|stimmung)\b|\bin b\b|\btenor ?notation\b/))v='Bb';else if(has(/\b(es|e ?flat|eb) ?(instrument|notation|stimmung)\b|\bin es\b|\balt ?notation\b/))v='Eb';
+    if(v){sk('notation',v);render();R.push(`Notation ${NOTN[v]}.`)}}
+  /* Optionstöne */
+  if(has(/\b(optionstöne|optionen|spannungen|tensions|optionston)\b/)){const o=onoff();const v=o===null?!(S.t9&&S.t11&&S.t13):o;S.t9=S.t11=S.t13=v;save();syncCtl();render();R.push(v?'Optionstöne 9, 11 und 13 an.':'Optionstöne aus.')}
+  else{const ns=[...s.matchAll(/(?:^| )(9|11|13)(er|en)?(?= |$)/g)].map(x=>x[1]);
+    if(ns.length&&!has(/\b(tempo|zeile|takt|bpm|prozent|swing|begleitung)\b/)&&has(/(?:^| )(an|aus|ein|weg|dazu|ohne|mit|ergänzen|plus|option)(?= |$)/)){const o=onoff();ns.forEach(n=>{S['t'+n]=o===null?!S['t'+n]:o});save();syncCtl();render();R.push(ns.map(n=>`${n} ${S['t'+n]?'an':'aus'}`).join(', ')+'.')}}
+  /* Lage */
+  if(has(/\blage\b/)){const v=has(/\btief/)?-1:has(/\b(hoch|höher|oben)\b/)?1:0;sk('reg',v);R.push(`Lage ${['tief','mittel','hoch'][v+1]}.`)}
+  else if(has(/\b(oktave (tiefer|höher)|(tiefer|höher) spielen)\b/)){const v=clamp(S.reg+(has(/tiefer/)?-1:1),-1,1);sk('reg',v);R.push(`Lage ${['tief','mittel','hoch'][v+1]}.`)}
+  /* Linien */
+  if(has(/\b(3 7|terz septim\w*|guide ?tones?|leittonlinie|leittöne)\b/)){const st=has(/\b(ab|von|auf|mit) (der )?septim/)?7:3;guideLine(st);R.push(`3-7-Linie ab ${st===3?'Terz':'Septime'}.`)}
+  else{const D=[[/\b(terzen|terz)\b/,[3,2,4],'Terzen'],[/\b(septimen|septime|septen)\b/,[7,6],'Septimen'],[/\b(quinten|quinte)\b/,[5],'Quinten'],[/\b(grundtöne|grundton|grundtönen)\b/,[1],'Grundtöne']].find(x=>has(x[0]));
+    if(D&&!has(/\banspiel|\bverzier/)){const n=degreeLine(D[1]);R.push(`${D[2]} in Zeile ${S.row+1}${n?'':', aber keine gefunden'}.`)}}
+  if(has(/\b(glätten|glatt|geglättet|nächstliegend\w*)\b/)){smooth();R.push('Linie geglättet.')}
+  if(has(/\b(zufällig drehen|würfeln|würfel|zufallslinie|zufällige linie)\b/)){$('#shuffle').click();R.push('Ringe zufällig gedreht.')}
+  /* Zeile, Takte */
+  if((m=/\bzeile (\d)\b/.exec(s))&&+m[1]>=1&&+m[1]<=5){setRow(+m[1]-1);R.push(`Zeile ${m[1]}.`)}
+  if((m=/\btakt (\d+)(?: bis (?:takt )?(\d+))?/.exec(s))){const a=+m[1],b=m[2]?+m[2]:null;if(selBars(a,b))R.push(b?`Takte ${a} bis ${b} in Schleife.`:`Start bei Takt ${a}.`);else R.push(`Takt ${a} gibt es in diesem Song nicht.`)}
+  else if(has(/\b(ganze stück|ganzes stück|ganzen stück|ganzen song|ganze song|alles|von vorne|von vorn|vom anfang|von anfang an|auswahl aufheben|startpunkt weg)\b/)){sel.clear();markSel();if(loopAuto){S.loop=false;loopAuto=false;save();syncCtl()}R.push('Ganzes Stück.')}
+  /* Abspielen */
+  if(has(/\b(spiel|spiele|spielen|abspielen|start|starte|starten|los|play|nochmal|noch einmal|einmal|anhören|vorspielen)\b/)&&!F.stop&&!has(/\b(pause)\b/)){F.play=true;if(!R.length)R.push('Los geht’s.')}
+  return R;
+}
+function runCmd(raw){
+  let t=String(raw);let w;while((w=WAKE_RE.exec(t)))t=t.slice(0,w.index)+' '+t.slice(w.index+w[0].length);
+  let nt=vcNorm(t);for(let k=0;k<3;k++)nt=nt.replace(/(^| )(9|11|13) (und|,) ?(9|11|13)(?= |$)/g,'$1$2 $4');
+  const segs=nt.split(/,| und dann | dann | danach | und | sowie /).map(x=>x.trim()).filter(Boolean),F={play:false,stop:false},out=[];
+  segs.forEach(sg=>{const r=vcSeg(sg,F);if(r===null)return;if(r.length)out.push(...r);else out.push(`„${sg}“ habe ich nicht verstanden.`)});
+  if(F.play)play();
+  return out.join(' ')||'Ja?';
+}
+function vcShow(heard,said){const p=$('#vc');p.hidden=false;if(heard!=null)$('#vcHeard').textContent=heard?'„'+heard+'“':'';if(said!=null)$('#vcSaid').textContent=said}
+function duck(){if(!ctx||!master||!playing)return;master.gain.setTargetAtTime(.18,ctx.currentTime,.05);clearTimeout(VC.duckT);VC.duckT=setTimeout(unduck,6000)}
+function unduck(){clearTimeout(VC.duckT);if(ctx&&master)master.gain.setTargetAtTime(.9,ctx.currentTime,.15)}
+function say(t){
+  if(!S.vcSpeak||!window.speechSynthesis){unduck();return}
+  try{const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';const v=speechSynthesis.getVoices().filter(v=>/^de/i.test(v.lang));const pick=v.find(x=>/anna|petra|helena|katja|google/i.test(x.name))||v[0];if(pick)u.voice=pick;u.rate=1.05;
+    VC.speaking=true;u.onend=u.onerror=()=>{VC.speaking=false;unduck()};speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){VC.speaking=false;unduck()}
+}
+function vcHandle(cmd){vcShow(cmd,'');const r=runCmd(cmd);vcShow(null,r);say(r)}
+function vcUI(){const b=$('#charlie');b.setAttribute('aria-pressed',String(VC.on));b.classList.toggle('live',VC.on);$('#vcSt').textContent=VC.on?'hört zu':'Mikrofon aus';$('#vcMic').textContent=VC.on?'Mikrofon aus':'Mikrofon an'}
+function vcStart(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;$('#vc').hidden=false;
+  if(!SR){vcShow('','Dieser Browser kann keine Sprache erkennen (z. B. Firefox). Nimm Chrome, Edge oder Safari, oder tippe die Befehle unten ein.');return}
+  if(!rec){rec=new SR();rec.lang='de-DE';rec.continuous=true;rec.interimResults=true;
+    rec.onresult=e=>{if(VC.speaking)return;
+      for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i],tx=r[0].transcript;const w=WAKE_RE.exec(tx),aw=VC.awake>performance.now();
+        if(!r.isFinal){if(w||aw){duck();$('#vcHeard').textContent='… '+tx}continue}
+        let cmd=null;if(w)cmd=tx.slice(w.index+w[0].length);else if(aw)cmd=tx;else continue;
+        cmd=cmd.replace(/^[\s,.!?]+/,'').trim();
+        if(!cmd){VC.awake=performance.now()+8000;duck();vcShow('Charlie','Ja?');say('Ja?');continue}
+        VC.awake=0;vcHandle(cmd)}};
+    rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){VC.on=false;vcUI();vcShow('','Kein Zugriff aufs Mikrofon. Erlaube ihn in den Browser-Einstellungen. In der Claude-Vorschau ist er oft gesperrt, auf der GitHub-Seite oder in der installierten App klappt es. Befehle kannst du auch eintippen.')}
+      else if(e.error==='network')vcShow('','Die Spracherkennung braucht eine Internetverbindung.')};
+    rec.onend=()=>{if(VC.on)setTimeout(()=>{if(VC.on)try{rec.start()}catch(e){}},300);else vcUI()}}
+  VC.on=true;VC.awake=performance.now()+8000;try{rec.start()}catch(e){}vcUI();
+  vcShow('','Ich höre zu. Sag „Charlie“ und deinen Wunsch, zum Beispiel „Charlie, Tempo 140“. Direkt nach dem Einschalten geht es auch ohne „Charlie“.');
+}
+function vcStop(){VC.on=false;VC.awake=0;try{rec&&rec.stop()}catch(e){}unduck();vcUI()}
+$('#charlie').onclick=()=>{try{speechSynthesis&&speechSynthesis.getVoices()}catch(e){}VC.on?vcStop():vcStart()};
+$('#vcMic').onclick=()=>VC.on?vcStop():vcStart();
+$('#vcX').onclick=()=>{vcStop();$('#vc').hidden=true};
+$('#vcF').onsubmit=e=>{e.preventDefault();const v=$('#vcIn').value.trim();if(v){vcHandle(v);$('#vcIn').value=''}};
+$('#vcSpeak').onchange=e=>{S.vcSpeak=e.target.checked;save();if(!S.vcSpeak)try{speechSynthesis.cancel()}catch(x){}};
+$('#vcSpeak').checked=S.vcSpeak!==false;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#vc').hidden&&!e.target.closest('input,textarea')&&$('#pk').hidden){vcStop();$('#vc').hidden=true}});
+
 $('#libQ').oninput=renderLib;
 $('#pk').addEventListener('click',e=>{
   if(e.target.id==='pk'||e.target.id==='pkX'){closePicker();return}
