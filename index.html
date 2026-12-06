@@ -146,6 +146,20 @@ details.help ul{margin:6px 0 0;padding-left:20px}
 .pk .chip{font:600 18px/1 'Barlow Condensed',sans-serif;min-width:44px}
 .pk .chip.cur{border:2px solid var(--red)}
 .top{position:sticky;top:0;z-index:50;padding-top:max(clamp(10px,1.6vw,18px),env(safe-area-inset-top));padding-bottom:clamp(10px,1.6vw,18px);box-shadow:0 2px 10px rgb(0 0 0/.12)}
+.pbar{display:flex;flex-wrap:wrap;gap:8px;padding-top:14px;padding-bottom:6px}
+.ptog{min-height:40px;padding:0 14px 0 12px;border-radius:10px;border:1px solid var(--ln);background:var(--pan);cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:7px}
+.ptog::before{content:'▸';color:var(--red);transition:transform .15s}
+.ptog[aria-expanded=true]{border-color:var(--ink)}
+.ptog[aria-expanded=true]::before{transform:rotate(90deg)}
+.ptog .dot{width:7px;height:7px;border-radius:50%;background:var(--red)}
+.pwrap{display:flex;flex-direction:column;gap:10px;padding-top:0;padding-bottom:0}
+.pwrap:not(:has(.pnl:not([hidden]))){display:none}
+.pnl{background:var(--pan);border:1px solid var(--ln);border-radius:14px;padding:16px 18px}
+.pnl>.ctl{padding:0}
+.pnl>.ctl.one{columns:auto}
+.pnl>.bottom{border:0;background:none;padding:0}
+.foot{display:flex;flex-direction:column;gap:6px}
+.foot .hint{margin:0!important}
 </style>
 </head>
 <body>
@@ -163,7 +177,15 @@ details.help ul{margin:6px 0 0;padding-left:20px}
   </div>
 </header>
 
-<section class="band ctl" aria-label="Einstellungen">
+<nav class="band pbar" aria-label="Bereiche ein- und ausklappen">
+  <button class="ptog" aria-expanded="false" aria-controls="pPlay">Wiedergabe und Klang</button>
+  <button class="ptog" aria-expanded="false" aria-controls="pAppr">Anspielungen</button>
+  <button class="ptog" aria-expanded="false" aria-controls="pOrn">Verzierungen</button>
+  <button class="ptog" aria-expanded="false" aria-controls="pArp">Arpeggiator</button>
+  <button class="ptog" aria-expanded="false" aria-controls="pLib">Stücke</button>
+</nav>
+<div class="band pwrap">
+<section class="pnl" id="pPlay" hidden aria-label="Wiedergabe und Klang"><div class="ctl">
   <div class="grp"><span>Notation</span><div class="seg">
     <button class="chip" data-k="notation" data-v="C">C (klingend)</button>
     <button class="chip" data-k="notation" data-v="Bb">B♭-Instrument</button>
@@ -180,34 +202,11 @@ details.help ul{margin:6px 0 0;padding-left:20px}
     <button class="chip" data-k="reg" data-v="-1">tief</button>
     <button class="chip" data-k="reg" data-v="0">mittel</button>
     <button class="chip" data-k="reg" data-v="1">hoch</button></div></div>
-  <div class="grp"><span>Anspielung des Zieltons</span><div class="seg">
-    <button class="chip" data-ap="off">Aus</button>
-    <button class="chip" data-ap="above">2 Tonleitertöne von oben</button>
-    <button class="chip" data-ap="below">2 Tonleitertöne von unten</button>
-    <button class="chip" data-ap="encl">Umspielung: oben, Halbton unten</button>
-    <button class="chip" data-ap="chrBelow">2 Halbtöne chromatisch von unten</button>
-    <button class="chip" data-ap="chrAbove">2 Halbtöne chromatisch von oben</button>
-    <button class="chip" data-k="apprRand">Zufall: gewählte gemischt, manchmal keine</button></div>
-    <p class="hint">Tippen wählt eine Anspielung, Doppeltipp (oder Cmd/Strg-Klick) schaltet weitere dazu oder weg. „Aus“ hebt alle auf. Mehrere ohne Zufall wechseln sich der Reihe nach ab. Würde eine Anspielung den Tonumfang des Instruments verlassen, wird eine andere gewählte genommen, sonst keine.</p></div>
-  <div class="grp"><span>Verzierungen (Takte mit nur einem Akkord)</span><div class="seg">
-    <button class="chip" data-or="off">Aus</button>
-    <button class="chip" data-or="lower">Benachbarter tieferer Akkordton</button>
-    <button class="chip" data-or="upper">Benachbarter höherer Akkordton</button>
-    <button class="chip" data-or="tripBelow">Triole von unten über 3 Akkordtöne</button>
-    <button class="chip" data-or="tripAbove">Triole von oben über 3 Akkordtöne</button>
-    <button class="chip" data-k="ornRand">Zufall: gewählte gemischt, manchmal keine</button></div>
-    <p class="hint">Auf Zählzeit 2 erklingt der benachbarte Akkordton, ab Zählzeit 3 wieder der Zielton. Bei der Triole erklingen auf Zählzeit 2 die drei nächsten Akkordtöne unter bzw. über dem Zielton, beginnend mit dem entferntesten; auf Zählzeit 3 kommt wieder der Zielton. Optionstöne zählen nur mit, wenn sie oben eingeschaltet sind oder im Akkordsymbol stehen. Auswahl wie bei den Anspielungen. Würde eine Verzierung den Tonumfang des Instruments verlassen, wird eine andere gewählte genommen, sonst keine.</p></div>
   <div class="grp"><span>Melodie</span><div class="seg">
     <button class="chip" data-k="mel" data-v="off">Aus</button>
     <button class="chip" data-k="mel" data-v="with">Mitspielen (Klavier)</button>
     <button class="chip" data-k="mel" data-v="solo">Nur Melodie</button></div>
     <p class="hint">Nur bei Songs mit hinterlegter Melodie: eigene MusicXML-Importe mit Noten und „When the Saints Go Marching In“. „Nur Melodie“ spielt sie statt der Linie im gewählten Klang. „Linie aus Melodie“ (unten bei Zeile) dreht die Ringe auf die Melodietöne.</p></div>
-  <div class="grp"><span>Arpeggiator</span><div class="seg">
-    <button class="chip" data-k="arp" data-v="off">Aus</button>
-    <button class="chip" data-k="arp" data-v="up">Vom Zielton aufwärts</button>
-    <button class="chip" data-k="arp" data-v="down">Vom Zielton abwärts</button>
-    <button class="chip" data-k="arp" data-v="alt">Abwechselnd auf und ab</button></div>
-    <p class="hint">Vom Zielton aus erklingen die nächsten Akkordtöne aufwärts bzw. abwärts („abwechselnd“: von Akkord zu Akkord wechselnd, beginnend aufwärts; in Abwärtsrichtung wird von oben zum Zielton hingespielt, er kommt zuletzt), jeder ein Viertel so lang wie der Akkord (bei einem ganzen Takt also Viertel). Gespielt werden nur 1, 3, 5 und 7. Eine Anspielung des nächsten Akkords ersetzt den letzten Ton, eine Verzierung hat in ihrem Takt Vorrang. Würde ein Ton den Tonumfang des Instruments verlassen, bleibt der Zielton liegen.</p></div>
   <div class="grp"><span>Tempo: <output id="tempoOut">120</output> BPM</span><input type="range" id="tempo" min="40" max="320" step="2" value="120" aria-label="Tempo"></div>
   <div class="grp"><span>Swing: <output id="swOut">64</output> %</span>
     <div class="seg"><button class="chip" data-k="swing">Swing an</button><input type="range" id="swr" min="50" max="75" value="64" aria-label="Swing-Anteil" style="flex:1"></div></div>
@@ -218,47 +217,41 @@ details.help ul{margin:6px 0 0;padding-left:20px}
     <button class="chip" data-k="tie">Gleiche Töne halten</button>
 </div>
   <span style="margin-top:6px">Lautstärke der Begleitakkorde: <output id="cvOut">100</output> %</span><input type="range" id="cvol" min="0" max="200" step="5" value="100" aria-label="Lautstärke der Begleitakkorde"></div>
-</section>
-
-<section class="band tools" aria-label="Ringe bearbeiten">
-  <span class="lbl">Ausgewählte Akkorde</span>
-  <button class="btn" id="up" title="Pfeil hoch">▲ hoch</button>
-  <button class="btn" id="down" title="Pfeil runter">▼ runter</button>
-  <button class="btn" id="selAll">Alle wählen</button>
-  <button class="btn" id="selNone">Auswahl aufheben</button>
-  <span class="lbl" style="margin-left:10px">Zeile</span>
-  <button class="btn" id="smooth" title="Jeweils den nächstliegenden Akkordton in die aktive Zeile drehen">Linie glätten</button>
-  <button class="btn" id="gt3" title="Nur Terzen und Septimen, mit möglichst kleinen Schritten, Start auf der Terz">3-7-Linie ab Terz</button>
-  <button class="btn" id="gt7" title="Nur Terzen und Septimen, mit möglichst kleinen Schritten, Start auf der Septime">3-7-Linie ab Septime</button>
-  <button class="btn" id="melLine" title="Jeden Ring auf den Melodieton am Anfang des Akkords drehen (oder den nächstliegenden Akkordton)">Linie aus Melodie</button>
-  <button class="btn" id="shuffle">Zufällig drehen</button>
-  <button class="btn" id="reset">Zurücksetzen</button>
-  <button class="btn" id="undo" title="Strg+Z">↶ Rückgängig</button>
-</section>
-
-<section class="band" style="padding-top:0">
-  <div id="board"></div>
-  <div id="line"></div>
-  <details class="help" style="margin-top:12px"><summary>So funktioniert's</summary>
-    <ul>
-      <li>Jede Spalte ist ein Takt, jeder Messingring ein Akkord. Ring mit der Maus nach oben oder unten ziehen: Die Akkordtöne drehen sich wie bei einem Zahlenschloss, bei jeder Zeile klickt es leise.</li>
-      <li>Zeilennummer 1–5 links oder einen Ton anklicken aktiviert die Zeile (rot markiert). „Abspielen“ spielt die Töne dieser Zeile nacheinander, jeden so lang wie seinen Akkord.</li>
-      <li>Akkordsymbol anklicken setzt den Startpunkt (▶). Mit gedrückter Maustaste über mehrere Akkordsymbole fahren markiert einen Bereich, der in Dauerschleife gespielt wird. Nochmal klicken oder Esc hebt die Markierung auf. Strg/⌘-Klick wählt einzelne Ringe zusätzlich. Ziehen an einem markierten Ring dreht alle markierten mit. Tasten: ↑ ↓ drehen, 1–5 Zeile, Leertaste abspielen, Strg+Z rückgängig.</li>
-      <li>Doppelklick auf ein Akkordsymbol oder Klick auf das kleine ▾ öffnet die Akkordauswahl: Grundton und Akkordtyp wählen, der Akkord ersetzt den vorhandenen. „Rückgängig“ oder Strg+Z stellt ihn wieder her. Die geänderte Folge steht auch im Eingabefeld unten und lässt sich mit „In Liste speichern“ behalten.</li>
-      <li>Charlie (🎙 oben): Sprachsteuerung. „Charlie“ sagen und dann den Wunsch, z. B. „Charlie, Terzen und Arpeggiator abwärts“. Befehle lassen sich im Charlie-Fenster auch eintippen; dort steht die Liste aller Befehle. Funktioniert in Chrome, Edge und Safari.</li>
-      <li>Melodie: Bei Songs mit Melodie (MusicXML-Import mit Noten) lässt sie sich mitspielen oder allein abspielen. „Linie aus Melodie“ dreht jeden Ring so, dass in der aktiven Zeile der Melodieton am Anfang des Akkords steht, oder der nächstliegende Akkordton, wenn die Melodie dort keinen Akkordton hat.</li>
-      <li>Unter jedem Ton steht seine Funktion im Akkord (1, ♭3, 5, ♭7, 9 …). Die Oktavlage beim Abspielen wird automatisch so gewählt, dass die Linie möglichst nah weitergeht.</li>
-    </ul>
-  </details>
-</section>
-
-<section class="band bottom">
+</div></section>
+<section class="pnl" id="pAppr" hidden aria-label="Anspielungen"><div class="ctl one">
+  <div class="grp"><span>Anspielung des Zieltons</span><div class="seg">
+    <button class="chip" data-ap="off">Aus</button>
+    <button class="chip" data-ap="above">2 Tonleitertöne von oben</button>
+    <button class="chip" data-ap="below">2 Tonleitertöne von unten</button>
+    <button class="chip" data-ap="encl">Umspielung: oben, Halbton unten</button>
+    <button class="chip" data-ap="chrBelow">2 Halbtöne chromatisch von unten</button>
+    <button class="chip" data-ap="chrAbove">2 Halbtöne chromatisch von oben</button>
+    <button class="chip" data-k="apprRand">Zufall: gewählte gemischt, manchmal keine</button></div>
+    <p class="hint">Tippen wählt eine Anspielung, Doppeltipp (oder Cmd/Strg-Klick) schaltet weitere dazu oder weg. „Aus“ hebt alle auf. Mehrere ohne Zufall wechseln sich der Reihe nach ab. Würde eine Anspielung den Tonumfang des Instruments verlassen, wird eine andere gewählte genommen, sonst keine.</p></div>
+</div></section>
+<section class="pnl" id="pOrn" hidden aria-label="Verzierungen"><div class="ctl one">
+  <div class="grp"><span>Verzierungen (Takte mit nur einem Akkord)</span><div class="seg">
+    <button class="chip" data-or="off">Aus</button>
+    <button class="chip" data-or="lower">Benachbarter tieferer Akkordton</button>
+    <button class="chip" data-or="upper">Benachbarter höherer Akkordton</button>
+    <button class="chip" data-or="tripBelow">Triole von unten über 3 Akkordtöne</button>
+    <button class="chip" data-or="tripAbove">Triole von oben über 3 Akkordtöne</button>
+    <button class="chip" data-k="ornRand">Zufall: gewählte gemischt, manchmal keine</button></div>
+    <p class="hint">Auf Zählzeit 2 erklingt der benachbarte Akkordton, ab Zählzeit 3 wieder der Zielton. Bei der Triole erklingen auf Zählzeit 2 die drei nächsten Akkordtöne unter bzw. über dem Zielton, beginnend mit dem entferntesten; auf Zählzeit 3 kommt wieder der Zielton. Optionstöne zählen nur mit, wenn sie oben eingeschaltet sind oder im Akkordsymbol stehen. Auswahl wie bei den Anspielungen. Würde eine Verzierung den Tonumfang des Instruments verlassen, wird eine andere gewählte genommen, sonst keine.</p></div>
+</div></section>
+<section class="pnl" id="pArp" hidden aria-label="Arpeggiator"><div class="ctl one">
+  <div class="grp"><span>Arpeggiator</span><div class="seg">
+    <button class="chip" data-k="arp" data-v="off">Aus</button>
+    <button class="chip" data-k="arp" data-v="up">Vom Zielton aufwärts</button>
+    <button class="chip" data-k="arp" data-v="down">Vom Zielton abwärts</button>
+    <button class="chip" data-k="arp" data-v="alt">Abwechselnd auf und ab</button></div>
+    <p class="hint">Vom Zielton aus erklingen die nächsten Akkordtöne aufwärts bzw. abwärts („abwechselnd“: von Akkord zu Akkord wechselnd, beginnend aufwärts; in Abwärtsrichtung wird von oben zum Zielton hingespielt, er kommt zuletzt), jeder ein Viertel so lang wie der Akkord (bei einem ganzen Takt also Viertel). Gespielt werden nur 1, 3, 5 und 7. Eine Anspielung des nächsten Akkords ersetzt den letzten Ton, eine Verzierung hat in ihrem Takt Vorrang. Würde ein Ton den Tonumfang des Instruments verlassen, bleibt der Zielton liegen.</p></div>
+</div></section>
+<section class="pnl" id="pLib" hidden aria-label="Stücke"><div class="bottom">
   <div>
     <h2>Hinterlegte Standards</h2>
     <input type="text" id="libQ" placeholder="Titel suchen …" aria-label="Standards durchsuchen" style="margin-bottom:12px">
     <div id="lib"></div>
-    <p class="hint" style="margin-top:10px">Klänge: Salamander Grand Piano von Alexander Holm (CC BY 3.0), Saxophone aus dem MusyngKite-Soundfont über midi-js-soundfonts von Benjamin Gleitzman (CC BY-SA 3.0), gekürzt und in Mono umgewandelt.</p>
-    <p class="hint" style="margin-top:6px">© 2026 Hans-Christian von Consbruch. Alle Rechte vorbehalten.</p>
     <p class="hint" style="margin-top:6px">Die Vorlagen sind gemeinfreie Stücke oder allgemeine Übungsfolgen. Eigene Importe werden in diesem Browser gespeichert.</p>
   </div>
   <div class="imp">
@@ -278,7 +271,42 @@ details.help ul{margin:6px 0 0;padding-left:20px}
       </div>
     </details>
   </div>
+</div></section>
+</div>
+<section class="band tools" aria-label="Ringe bearbeiten">
+  <span class="lbl">Ausgewählte Akkorde</span>
+  <button class="btn" id="up" title="Pfeil hoch">▲ hoch</button>
+  <button class="btn" id="down" title="Pfeil runter">▼ runter</button>
+  <button class="btn" id="selAll">Alle wählen</button>
+  <button class="btn" id="selNone">Auswahl aufheben</button>
+  <span class="lbl" style="margin-left:10px">Zeile</span>
+  <button class="btn" id="smooth" title="Jeweils den nächstliegenden Akkordton in die aktive Zeile drehen">Linie glätten</button>
+  <button class="btn" id="gt3" title="Nur Terzen und Septimen, mit möglichst kleinen Schritten, Start auf der Terz">3-7-Linie ab Terz</button>
+  <button class="btn" id="gt7" title="Nur Terzen und Septimen, mit möglichst kleinen Schritten, Start auf der Septime">3-7-Linie ab Septime</button>
+  <button class="btn" id="melLine" title="Jeden Ring auf den Melodieton am Anfang des Akkords drehen (oder den nächstliegenden Akkordton)">Linie aus Melodie</button>
+  <button class="btn" id="shuffle">Zufällig drehen</button>
+  <button class="btn" id="reset">Zurücksetzen</button>
+  <button class="btn" id="undo" title="Strg+Z">↶ Rückgängig</button>
 </section>
+<section class="band" style="padding-top:0">
+  <div id="board"></div>
+  <div id="line"></div>
+  <details class="help" style="margin-top:12px"><summary>So funktioniert's</summary>
+    <ul>
+      <li>Jede Spalte ist ein Takt, jeder Messingring ein Akkord. Ring mit der Maus nach oben oder unten ziehen: Die Akkordtöne drehen sich wie bei einem Zahlenschloss, bei jeder Zeile klickt es leise.</li>
+      <li>Zeilennummer 1–5 links oder einen Ton anklicken aktiviert die Zeile (rot markiert). „Abspielen“ spielt die Töne dieser Zeile nacheinander, jeden so lang wie seinen Akkord.</li>
+      <li>Akkordsymbol anklicken setzt den Startpunkt (▶). Mit gedrückter Maustaste über mehrere Akkordsymbole fahren markiert einen Bereich, der in Dauerschleife gespielt wird. Nochmal klicken oder Esc hebt die Markierung auf. Strg/⌘-Klick wählt einzelne Ringe zusätzlich. Ziehen an einem markierten Ring dreht alle markierten mit. Tasten: ↑ ↓ drehen, 1–5 Zeile, Leertaste abspielen, Strg+Z rückgängig.</li>
+      <li>Doppelklick auf ein Akkordsymbol oder Klick auf das kleine ▾ öffnet die Akkordauswahl: Grundton und Akkordtyp wählen, der Akkord ersetzt den vorhandenen. „Rückgängig“ oder Strg+Z stellt ihn wieder her. Die geänderte Folge steht auch im Eingabefeld unten und lässt sich mit „In Liste speichern“ behalten.</li>
+      <li>Charlie (🎙 oben): Sprachsteuerung. „Charlie“ sagen und dann den Wunsch, z. B. „Charlie, Terzen und Arpeggiator abwärts“. Befehle lassen sich im Charlie-Fenster auch eintippen; dort steht die Liste aller Befehle. Funktioniert in Chrome, Edge und Safari.</li>
+      <li>Melodie: Bei Songs mit Melodie (MusicXML-Import mit Noten) lässt sie sich mitspielen oder allein abspielen. „Linie aus Melodie“ dreht jeden Ring so, dass in der aktiven Zeile der Melodieton am Anfang des Akkords steht, oder der nächstliegende Akkordton, wenn die Melodie dort keinen Akkordton hat.</li>
+      <li>Unter jedem Ton steht seine Funktion im Akkord (1, ♭3, 5, ♭7, 9 …). Die Oktavlage beim Abspielen wird automatisch so gewählt, dass die Linie möglichst nah weitergeht.</li>
+    </ul>
+  </details>
+</section>
+<footer class="band foot">
+<p class="hint" style="margin-top:10px">Klänge: Salamander Grand Piano von Alexander Holm (CC BY 3.0), Saxophone aus dem MusyngKite-Soundfont über midi-js-soundfonts von Benjamin Gleitzman (CC BY-SA 3.0), gekürzt und in Mono umgewandelt.</p>
+<p class="hint" style="margin-top:6px">© 2026 Hans-Christian von Consbruch. Alle Rechte vorbehalten.</p>
+</footer>
 
 <div class="pk" id="pk" hidden role="dialog" aria-modal="true" aria-labelledby="pkT"><div class="pkb">
   <div class="pkh"><b id="pkT">Akkord ersetzen</b><button class="btn" id="pkX">Schließen</button></div>
@@ -1048,7 +1076,10 @@ function stop(){
 }
 
 /* ---------- Bedienung ---------- */
-function syncCtl(){
+/* Bereiche ein- und ausklappen, beim Öffnen der Seite alle zu */
+document.querySelectorAll('.ptog').forEach(b=>b.addEventListener('click',()=>{const p=document.getElementById(b.getAttribute('aria-controls'));const o=p.hidden;p.hidden=!o;b.setAttribute('aria-expanded',o)}));
+function markPanels(){const on={pAppr:S.apprSet&&S.apprSet.length,pOrn:S.ornSet&&S.ornSet.length,pArp:S.arp&&S.arp!=='off'};document.querySelectorAll('.ptog').forEach(b=>{const k=b.getAttribute('aria-controls');let d=b.querySelector('.dot');if(on[k]&&!d){d=document.createElement('span');d.className='dot';d.title='aktiv';b.append(d)}else if(!on[k]&&d)d.remove()})}
+function syncCtl(){if(typeof markPanels==="function")setTimeout(markPanels);
   $$('[data-or]').forEach(b=>{const v=b.dataset.or;b.setAttribute('aria-pressed',String(v==='off'?!S.ornSet.length:S.ornSet.includes(v)))});
   $$('[data-ap]').forEach(b=>{const v=b.dataset.ap;b.setAttribute('aria-pressed',String(v==='off'?!S.apprSet.length:S.apprSet.includes(v)))});
   $$('[data-k]').forEach(b=>{const k=b.dataset.k;b.setAttribute('aria-pressed',String(b.dataset.v!==undefined?String(S[k])===b.dataset.v:!!S[k]))});
@@ -1348,6 +1379,7 @@ document.addEventListener('touchend',()=>{if(ctx&&!paused&&ctx.state!=='running'
 syncCtl();renderLib();
 loadSong(findSong(store.get('vl-last',''))||COMBO[0]||BUILTIN[0]);
 }
+
 </script>
 </body>
 </html>
