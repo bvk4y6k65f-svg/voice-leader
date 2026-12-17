@@ -160,6 +160,29 @@ details.help ul{margin:6px 0 0;padding-left:20px}
 .pnl>.bottom{border:0;background:none;padding:0}
 .foot{display:flex;flex-direction:column;gap:6px}
 .foot .hint{margin:0!important}
+#printSheet{display:none}
+@media print{
+@page{size:A4 landscape;margin:10mm}
+body{background:#fff!important;color:#000!important}
+body>*:not(#printSheet){display:none!important}
+#printSheet{display:block;font:11pt Barlow,system-ui,sans-serif;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#printSheet h1{font:700 20pt 'Barlow Condensed',sans-serif;margin:0}
+#printSheet .ps-info{margin:2pt 0 10pt;color:#444;font-size:10pt}
+#printSheet .ps-sys{display:grid;grid-template-columns:18pt repeat(var(--per),minmax(0,1fr));margin-bottom:9pt;break-inside:avoid}
+#printSheet .ps-nums{display:flex;flex-direction:column;padding-top:28pt}
+#printSheet .ps-nums div{height:17pt;display:flex;align-items:center;justify-content:center;font:700 10pt 'Barlow Condensed',sans-serif;color:#666}
+#printSheet .ps-nums div.on{color:#fff;background:#d7263d;border-radius:4pt 0 0 4pt}
+#printSheet .ps-bar{border-left:1.5pt solid #000;padding:0 2pt}
+#printSheet .ps-bar:last-child{border-right:1.5pt solid #000}
+#printSheet .ps-bno{font-size:7pt;color:#666;height:10pt;line-height:10pt}
+#printSheet .ps-chs{display:flex;gap:2pt}
+#printSheet .ps-ch{flex:1 1 0;min-width:0}
+#printSheet .ps-sym{height:18pt;display:flex;align-items:center;justify-content:center;font:700 11pt 'Barlow Condensed',sans-serif;border:.75pt solid #999;border-radius:3pt;white-space:nowrap;overflow:hidden}
+#printSheet .ps-t{height:17pt;display:flex;align-items:center;justify-content:center;gap:3pt;border-bottom:.5pt solid #ccc;font:600 12pt 'Barlow Condensed',sans-serif;position:relative}
+#printSheet .ps-t.act{background:#fde3e6;border-top:1pt solid #d7263d;border-bottom:1pt solid #d7263d}
+#printSheet .ps-t i{font:700 7pt Barlow,sans-serif;font-style:normal;color:#fff;background:var(--dc,#666);border-radius:2pt;padding:0 2pt;position:absolute;left:2pt}
+#printSheet .ps-foot{margin-top:8pt;font-size:8pt;color:#666}
+}
 </style>
 </head>
 <body>
@@ -287,6 +310,7 @@ details.help ul{margin:6px 0 0;padding-left:20px}
   <button class="btn" id="shuffle">Zufällig drehen</button>
   <button class="btn" id="reset">Zurücksetzen</button>
   <button class="btn" id="undo" title="Strg+Z">↶ Rückgängig</button>
+  <button class="btn" id="printBtn" title="Aktuelle Ring-Einstellung als Tabelle drucken oder als PDF sichern">🖨 Drucken / PDF</button>
 </section>
 <section class="band" style="padding-top:0">
   <div id="board"></div>
@@ -725,6 +749,21 @@ function perLine(){
   const need=mc*60+16;for(const n of[8,4,2,1])if(n*need<=w-40)return n;return 1;
 }
 function songInfo(){if(!song)return;$('#songName').textContent=song.title;$('#songTitle').textContent=`${song.bars.length} Takte · ${song.bpb===4?'4/4':(Number.isInteger(song.bpb)?song.bpb+'/4':song.bpb*2+'/8')} · Tempo ${S.tempo} · ${NOTLBL[S.notation]}`;}
+function buildPrint(){
+  const P=document.getElementById('printSheet');if(!song){P.innerHTML='';return}
+  const per=8;let h=`<h1>${esc(song.title)}</h1><p class="ps-info">${esc($('#songTitle').textContent)} · aktive Zeile ${S.row+1} rot markiert</p>`;
+  for(let s0=0;s0<song.bars.length;s0+=per){
+    h+=`<div class="ps-sys" style="--per:${per}"><div class="ps-nums">${[0,1,2,3,4].map(r=>`<div class="${r===S.row?'on':''}">${r+1}</div>`).join('')}</div>`;
+    song.bars.slice(s0,s0+per).forEach((b,k)=>{const bi=s0+k;
+      h+=`<div class="ps-bar"><div class="ps-bno">${b.label?esc(b.label)+' ':''}${bi+1}</div><div class="ps-chs">${b.chords.map((c,ci)=>{const T=tonesOf(c),n=T.length,o=off[bi+'.'+ci]||0;
+        return `<div class="ps-ch" style="flex-grow:${c.beats}"><div class="ps-sym">${esc(chordName(c))}</div>${[0,1,2,3,4].map(r=>{const t=T[mod(o+r,n)];return `<div class="ps-t${r===S.row?' act':''}"><i class="d${DCOL[t.d]}">${degLabel(t)}</i>${toneName(c,t)}</div>`}).join('')}</div>`}).join('')}</div></div>`});
+    h+='</div>';
+  }
+  h+=`<p class="ps-foot">Voice Leader · © 2026 Hans-Christian von Consbruch</p>`;
+  P.innerHTML=h;
+}
+window.addEventListener('beforeprint',buildPrint);
+document.addEventListener('click',e=>{if(e.target.closest('#printBtn')){if(!song){msg('Erst ein Stück laden.');return}buildPrint();window.print()}});
 function render(){
   const B=$('#board');
   if(!song){B.innerHTML='<p class="empty">Wähle unten einen Standard oder lade eine Datei.</p>';drawLine();return}
@@ -1381,5 +1420,6 @@ loadSong(findSong(store.get('vl-last',''))||COMBO[0]||BUILTIN[0]);
 }
 
 </script>
+<div id="printSheet" aria-hidden="true"></div>
 </body>
 </html>
