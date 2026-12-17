@@ -167,6 +167,7 @@ body{background:#fff!important;color:#000!important}
 body>*:not(#printSheet){display:none!important}
 #printSheet{display:block;font:11pt Barlow,system-ui,sans-serif;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 #printSheet h1{font:700 20pt 'Barlow Condensed',sans-serif;margin:0}
+#printSheet .ps-nt{margin:3pt 0 0;font:700 12pt Barlow,sans-serif}
 #printSheet .ps-info{margin:2pt 0 10pt;color:#444;font-size:10pt}
 #printSheet .ps-sys{display:grid;grid-template-columns:18pt repeat(var(--per),minmax(0,1fr));margin-bottom:6pt;break-inside:avoid}
 #printSheet .ps-nums{display:flex;flex-direction:column;padding-top:26pt}
@@ -751,7 +752,7 @@ function perLine(){
 function songInfo(){if(!song)return;$('#songName').textContent=song.title;$('#songTitle').textContent=`${song.bars.length} Takte · ${song.bpb===4?'4/4':(Number.isInteger(song.bpb)?song.bpb+'/4':song.bpb*2+'/8')} · Tempo ${S.tempo} · ${NOTLBL[S.notation]}`;}
 function buildPrint(){
   const P=document.getElementById('printSheet');if(!song){P.innerHTML='';return}
-  const per=8;let h=`<h1>${esc(song.title)}</h1><p class="ps-info">${esc($('#songTitle').textContent)} · aktive Zeile ${S.row+1} rot markiert</p>`;
+  const per=8;const NT={C:'Konzerttöne (C, klingend)',Bb:'B♭-Instrumente (z. B. Tenorsax, Trompete)',Eb:'E♭-Instrumente (z. B. Altsax, Baritonsax)'}[S.notation]||'';let h=`<h1>${esc(song.title)}</h1><p class="ps-nt">Notiert für ${NT}</p><p class="ps-info">${esc($('#songTitle').textContent)} · aktive Zeile ${S.row+1} rot markiert</p>`;
   for(let s0=0;s0<song.bars.length;s0+=per){
     h+=`<div class="ps-sys" style="--per:${per}"><div class="ps-nums">${[0,1,2,3,4].map(r=>`<div class="${r===S.row?'on':''}">${r+1}</div>`).join('')}</div>`;
     song.bars.slice(s0,s0+per).forEach((b,k)=>{const bi=s0+k;
