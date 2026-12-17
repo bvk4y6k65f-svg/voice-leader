@@ -311,7 +311,7 @@ body>*:not(#printSheet){display:none!important}
   <button class="btn" id="shuffle">Zufällig drehen</button>
   <button class="btn" id="reset">Zurücksetzen</button>
   <button class="btn" id="undo" title="Strg+Z">↶ Rückgängig</button>
-  <button class="btn" id="printBtn" title="Aktuelle Ring-Einstellung als Tabelle drucken oder als PDF sichern">🖨 Drucken / PDF</button>
+  <button class="btn" id="printBtn" title="Aktuelle Ring-Einstellung als Tabelle im PDF sichern (Cmd+P druckt dieselbe Tabelle)">🖨 PDF erstellen</button>
 </section>
 <section class="band" style="padding-top:0">
   <div id="board"></div>
@@ -764,7 +764,74 @@ function buildPrint(){
   P.innerHTML=h;
 }
 window.addEventListener('beforeprint',buildPrint);
-document.addEventListener('click',e=>{if(e.target.closest('#printBtn')){if(!song){msg('Erst ein Stück laden.');return}buildPrint();window.print()}});
+/* PDF direkt erzeugen: Seiten auf Canvas zeichnen, als JPEG in ein selbst geschriebenes PDF */
+const PDCOL={1:'#d11f2f',3:'#1f5fd1',5:'#e8730c',7:'#1e8f3a',9:'#7b3fc4',11:'#6b7078',13:'#7a4a1e'};
+const NTXT={C:'Konzerttöne (C, klingend)',Bb:'B♭-Instrumente (z. B. Tenorsax, Trompete)',Eb:'E♭-Instrumente (z. B. Altsax, Baritonsax)'};
+function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+function fitText(g,t,maxW,size,font){let z=size;g.font=font.replace('§',z);while(z>14&&g.measureText(t).width>maxW){z-=2;g.font=font.replace('§',z)}}
+function drawPages(){
+  const W=2970,H=2100,M=100,per=8,NW=60,bw=(W-2*M-NW)/per,BN=30,SY=58,RH=52,SG=26,sysH=BN+SY+5*RH+SG;
+  const CF='"Barlow Condensed","Arial Narrow",sans-serif',TF='Barlow,system-ui,sans-serif';
+  const pages=[];let g=null,y=0;
+  const newPage=first=>{const c=document.createElement('canvas');c.width=W;c.height=H;g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);pages.push(c);y=M;
+    g.textBaseline='alphabetic';g.textAlign='left';g.fillStyle='#000';
+    if(first){g.font=`700 66px ${CF}`;g.fillText(song.title,M,y+56);y+=96;g.font=`700 34px ${TF}`;g.fillText('Notiert für '+(NTXT[S.notation]||''),M,y+20);y+=52;
+      g.font=`26px ${TF}`;g.fillStyle='#555';g.fillText($('#songTitle').textContent+' · aktive Zeile '+(S.row+1)+' rot markiert',M,y+8);y+=40}
+    else{g.font=`600 30px ${CF}`;g.fillStyle='#555';g.fillText(song.title+' (Fortsetzung)',M,y+22);y+=50}};
+  const foot=(i,n)=>{g.font=`22px ${TF}`;g.fillStyle='#777';g.textAlign='left';g.fillText('Voice Leader · © 2026 Hans-Christian von Consbruch',M,H-50);g.textAlign='right';if(n>1)g.fillText(`Seite ${i}/${n}`,W-M,H-50)};
+  newPage(true);
+  for(let s0=0;s0<song.bars.length;s0+=per){
+    if(y+sysH>H-M)newPage(false);
+    const top=y+BN+SY;
+    for(let r=0;r<5;r++){const ry=top+r*RH;if(r===S.row){g.fillStyle='#d7263d';rr(g,M,ry+4,NW-8,RH-8,8);g.fill();g.fillStyle='#fff'}else g.fillStyle='#666';
+      g.font=`700 30px ${CF}`;g.textAlign='center';g.fillText(String(r+1),M+(NW-8)/2,ry+RH/2+11)}
+    song.bars.slice(s0,s0+per).forEach((b,k)=>{const bi=s0+k,x0=M+NW+k*bw;
+      g.fillStyle='#000';g.fillRect(x0,y,3,BN+SY+5*RH);if(k===Math.min(per,song.bars.length-s0)-1)g.fillRect(x0+bw-3,y,3,BN+SY+5*RH);
+      g.font=`20px ${TF}`;g.fillStyle='#666';g.textAlign='left';g.fillText((b.label?b.label+' ':'')+(bi+1),x0+8,y+22);
+      const tot=b.chords.reduce((a,c)=>a+(c.beats||1),0);let cx=x0+8;const avail=bw-16-(b.chords.length-1)*6;
+      b.chords.forEach((c,ci)=>{const cw=avail*(c.beats||1)/tot,T=tonesOf(c),n=T.length,o=off[bi+'.'+ci]||0;
+        g.strokeStyle='#999';g.lineWidth=2;rr(g,cx,y+BN,cw,SY-8,8);g.stroke();
+        g.fillStyle='#000';g.textAlign='center';fitText(g,chordName(c),cw-12,32,`700 §px ${CF}`);g.fillText(chordName(c),cx+cw/2,y+BN+(SY-8)/2+11);
+        for(let r=0;r<5;r++){const ry=top+r*RH,t=T[mod(o+r,n)];
+          if(r===S.row){g.fillStyle='#fde3e6';g.fillRect(cx,ry,cw,RH);g.fillStyle='#d7263d';g.fillRect(cx,ry,cw,2);g.fillRect(cx,ry+RH-2,cw,2)}
+          else{g.fillStyle='#ccc';g.fillRect(cx,ry+RH-1,cw,1)}
+          const dl=degLabel(t);g.font=`700 18px ${TF}`;const bwid=Math.max(26,g.measureText(dl).width+10);
+          g.fillStyle=PDCOL[DCOL[t.d]]||'#666';rr(g,cx+4,ry+RH/2-13,bwid,26,5);g.fill();g.fillStyle='#fff';g.textAlign='center';g.fillText(dl,cx+4+bwid/2,ry+RH/2+6);
+          g.fillStyle='#000';const tn=toneName(c,t);fitText(g,tn,Math.max(20,cw-bwid-14),34,`600 §px ${CF}`);
+          const tx=Math.max(cx+cw/2,cx+bwid+8+g.measureText(tn).width/2);g.fillText(tn,tx,ry+RH/2+12)}
+        cx+=cw+6});
+    });
+    y+=sysH;
+  }
+  pages.forEach((c,i)=>{g=c.getContext('2d');foot(i+1,pages.length)});
+  return pages;
+}
+function pdfFromJpegs(jp,w,h){
+  const enc=new TextEncoder(),parts=[],offs=[];let len=0;
+  const add=x=>{const u=typeof x==='string'?enc.encode(x):x;parts.push(u);len+=u.length};
+  const PW=841.89,PH=595.28,n=jp.length,obj=i=>{offs[i]=len};
+  add('%PDF-1.4\n%\xE2\xE3\n');
+  obj(1);add('1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n');
+  obj(2);add(`2 0 obj<</Type/Pages/Count ${n}/Kids[${jp.map((_,i)=>(3+i*3)+' 0 R').join(' ')}]>>endobj\n`);
+  jp.forEach((d,i)=>{const p=3+i*3,c=p+1,im=p+2,cs=`q ${PW} 0 0 ${PH} 0 0 cm /Im0 Do Q`;
+    obj(p);add(`${p} 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${PW} ${PH}]/Resources<</XObject<</Im0 ${im} 0 R>>>>/Contents ${c} 0 R>>endobj\n`);
+    obj(c);add(`${c} 0 obj<</Length ${cs.length}>>stream\n${cs}\nendstream endobj\n`);
+    obj(im);add(`${im} 0 obj<</Type/XObject/Subtype/Image/Width ${w}/Height ${h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${d.length}>>stream\n`);add(d);add('\nendstream endobj\n')});
+  const N=3+n*3,xr=len;let x=`xref\n0 ${N}\n0000000000 65535 f \n`;for(let i=1;i<N;i++)x+=String(offs[i]).padStart(10,'0')+' 00000 n \n';
+  add(x+`trailer<</Size ${N}/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`);
+  return new Blob(parts,{type:'application/pdf'});
+}
+async function makePdf(){
+  if(!song){msg('Erst ein Stück laden.');return}
+  try{await document.fonts.ready}catch(e){}
+  const cv=drawPages(),jp=cv.map(c=>{const b=atob(c.toDataURL('image/jpeg',.9).split(',')[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u});
+  const blob=pdfFromJpegs(jp,cv[0].width,cv[0].height);
+  const name=(song.title||'Voice Leader').replace(/[\\/:*?"<>|]+/g,' ').trim()+' - '+({C:'C',Bb:'Bb',Eb:'Eb'}[S.notation]||'')+'.pdf';
+  window._lastPdf=blob;
+  if(window.claude&&claude.use){try{const d=await claude.use('downloads');if(d){await d.save({filename:name,data:blob});return}}catch(e){if(e&&e.code==='declined')return;msg('PDF konnte nicht gesichert werden ('+(e&&e.code||'Fehler')+').');return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
+}
+document.addEventListener('click',e=>{if(e.target.closest('#printBtn'))makePdf()});
 function render(){
   const B=$('#board');
   if(!song){B.innerHTML='<p class="empty">Wähle unten einen Standard oder lade eine Datei.</p>';drawLine();return}
