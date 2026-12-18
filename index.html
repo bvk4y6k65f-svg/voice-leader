@@ -162,6 +162,9 @@ details.help ul{margin:6px 0 0;padding-left:20px}
 .foot .hint{margin:0!important}
 #printBtn.pdfbtn{background:#1f5fd1;border-color:#1f5fd1;color:#fff;font-weight:700;margin-left:auto;box-shadow:0 2px 6px rgb(31 95 209/.35)}
 #printBtn.pdfbtn:hover{background:#174bb0;border-color:#174bb0}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);max-width:min(92vw,640px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:.2s;z-index:80;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%)}
+#rangeBtn[aria-pressed=true]{background:#e8a317;border-color:#e8a317;color:#1b1203}
 #printSheet{display:none}
 @media print{
 @page{size:A4 landscape;margin:10mm}
@@ -303,6 +306,7 @@ body>*:not(#printSheet){display:none!important}
   <span class="lbl">Ausgewählte Akkorde</span>
   <button class="btn" id="up" title="Pfeil hoch">▲ hoch</button>
   <button class="btn" id="down" title="Pfeil runter">▼ runter</button>
+  <button class="btn" id="rangeBtn" aria-pressed="false" title="Ersten und letzten Akkord antippen: alle dazwischen werden markiert (oder Shift-Klick)">⇔ Bereich wählen</button>
   <button class="btn" id="selAll">Alle wählen</button>
   <button class="btn" id="selNone">Auswahl aufheben</button>
   <span class="lbl" style="margin-left:10px">Zeile</span>
@@ -322,7 +326,7 @@ body>*:not(#printSheet){display:none!important}
     <ul>
       <li>Jede Spalte ist ein Takt, jeder Messingring ein Akkord. Ring mit der Maus nach oben oder unten ziehen: Die Akkordtöne drehen sich wie bei einem Zahlenschloss, bei jeder Zeile klickt es leise.</li>
       <li>Zeilennummer 1–5 links oder einen Ton anklicken aktiviert die Zeile (rot markiert). „Abspielen“ spielt die Töne dieser Zeile nacheinander, jeden so lang wie seinen Akkord.</li>
-      <li>Akkordsymbol anklicken setzt den Startpunkt (▶). Mit gedrückter Maustaste über mehrere Akkordsymbole fahren markiert einen Bereich, der in Dauerschleife gespielt wird. Nochmal klicken oder Esc hebt die Markierung auf. Strg/⌘-Klick wählt einzelne Ringe zusätzlich. Ziehen an einem markierten Ring dreht alle markierten mit. Tasten: ↑ ↓ drehen, 1–5 Zeile, Leertaste abspielen, Strg+Z rückgängig.</li>
+      <li>Akkordsymbol anklicken setzt den Startpunkt (▶). Mit gedrückter Maustaste über mehrere Akkordsymbole fahren markiert einen Bereich, der in Dauerschleife gespielt wird. Nochmal klicken oder Esc hebt die Markierung auf. Mit „⇔ Bereich wählen“ (oder Shift-/⌘-Klick) den ersten und den letzten Akkord antippen: alle dazwischen werden markiert. Dabei ist der Bereich immer lückenlos. Ziehen an einem markierten Ring dreht alle markierten mit. Tasten: ↑ ↓ drehen, 1–5 Zeile, Leertaste abspielen, Strg+Z rückgängig.</li>
       <li>Doppelklick auf ein Akkordsymbol oder Klick auf das kleine ▾ öffnet die Akkordauswahl: Grundton und Akkordtyp wählen, der Akkord ersetzt den vorhandenen. „Rückgängig“ oder Strg+Z stellt ihn wieder her. Die geänderte Folge steht auch im Eingabefeld unten und lässt sich mit „In Liste speichern“ behalten.</li>
       <li>Charlie (🎙 oben): Sprachsteuerung. „Charlie“ sagen und dann den Wunsch, z. B. „Charlie, Terzen und Arpeggiator abwärts“. Befehle lassen sich im Charlie-Fenster auch eintippen; dort steht die Liste aller Befehle. Funktioniert in Chrome, Edge und Safari.</li>
       <li>Melodie: Bei Songs mit Melodie (MusicXML-Import mit Noten) lässt sie sich mitspielen oder allein abspielen. „Linie aus Melodie“ dreht jeden Ring so, dass in der aktiven Zeile der Melodieton am Anfang des Akkords steht, oder der nächstliegende Akkordton, wenn die Melodie dort keinen Akkordton hat.</li>
@@ -732,7 +736,7 @@ function importSongs(list){
   saveUser();loadSong(first);
   msg(list.length===1?`„${first.title}“ geladen (${list[0].bars.length} Takte) und in der Liste gespeichert.`:`${list.length} Standards importiert, „${first.title}“ ist geladen.`);
 }
-function msg(t,err){const m=$('#msg');m.textContent=t;m.classList.toggle('err',!!err)}
+function msg(t,err){const m=$('#msg');m.textContent=t;m.classList.toggle('err',!!err);let o=$('#toast');if(!o){o=document.createElement('div');o.id='toast';o.setAttribute('role','status');document.body.append(o)}o.textContent=t;o.classList.toggle('on',!!t);clearTimeout(o._t);if(t)o._t=setTimeout(()=>o.classList.remove('on'),4500)}
 
 /* ---------- Brett ---------- */
 const allIds=()=>song?song.bars.flatMap((b,bi)=>b.chords.map((_,ci)=>bi+'.'+ci)):[];
@@ -1238,13 +1242,21 @@ document.addEventListener('keydown',e=>{
   else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();doUndo()}
   else if(e.key==='Escape'){sel.clear();render()}
 });
-const B=$('#board');let drag=null,sdrag=null,loopAuto=false;
+const B=$('#board');let drag=null,sdrag=null,loopAuto=false,rangeMode=false,rangeAnchor=null;
+function syncRangeBtn(){const b=$('#rangeBtn');if(b){b.setAttribute('aria-pressed',String(rangeMode));b.textContent=rangeMode?(rangeAnchor?'⇔ Letzten Akkord antippen':'⇔ Ersten Akkord antippen'):'⇔ Bereich wählen'}}
+document.addEventListener('click',e=>{if(!e.target.closest('#rangeBtn'))return;rangeMode=!rangeMode;rangeAnchor=null;syncRangeBtn();if(rangeMode)msg('Bereich wählen: erst den ersten, dann den letzten Akkord antippen (auf das Akkordsymbol).');else msg('')});
 function markSel(){const ids=allIds(),first=ids.find(i=>sel.has(i));$$('.ring').forEach(r=>{r.classList.toggle('sel',sel.has(r.dataset.id));r.classList.toggle('start',r.dataset.id===first)});drawLine()}
 B.addEventListener('pointerdown',e=>{
   const sb=e.target.closest('.sym');if(!sb||e.button>0)return;e.preventDefault();
   const id=sb.dataset.id;
   if(e.target.closest('.ed')){symTap=null;openPicker(id);return}
-  if(e.ctrlKey||e.metaKey){if(sel.has(id))sel.delete(id);else sel.add(id);markSel();return}
+  if(rangeMode||e.shiftKey||e.ctrlKey||e.metaKey){symTap=null;const ids=allIds();
+    let a=rangeMode?rangeAnchor:(sel.size?ids.find(i=>sel.has(i)):null);
+    if(a===null||a===undefined){rangeAnchor=id;sel=new Set([id]);markSel();syncRangeBtn();msg('Erster Akkord markiert. Jetzt den letzten Akkord des Bereichs antippen.');return}
+    const i=ids.indexOf(a),j=ids.indexOf(id);sel=new Set(ids.slice(Math.min(i,j),Math.max(i,j)+1));rangeAnchor=null;
+    if(rangeMode){rangeMode=false;syncRangeBtn()}
+    markSel();if(sel.size>1&&!S.loop){S.loop=true;loopAuto=true;save();syncCtl()}
+    msg(sel.size>1?`${sel.size} Akkorde markiert (Takt ${+ids[Math.min(i,j)].split('.')[0]+1} bis ${+ids[Math.max(i,j)].split('.')[0]+1}): Sie laufen beim Abspielen in Dauerschleife.`:'Startpunkt gesetzt.');return}
   const was=sel.size===1&&sel.has(id);
   sdrag={start:id,cur:id,was,moved:false,prev:new Set(sel)};sel=new Set([id]);markSel();
 });
