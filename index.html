@@ -160,6 +160,8 @@ details.help ul{margin:6px 0 0;padding-left:20px}
 .pnl>.bottom{border:0;background:none;padding:0}
 .foot{display:flex;flex-direction:column;gap:6px}
 .foot .hint{margin:0!important}
+#printBtn.pdfbtn{background:#1f5fd1;border-color:#1f5fd1;color:#fff;font-weight:700;margin-left:auto;box-shadow:0 2px 6px rgb(31 95 209/.35)}
+#printBtn.pdfbtn:hover{background:#174bb0;border-color:#174bb0}
 #printSheet{display:none}
 @media print{
 @page{size:A4 landscape;margin:10mm}
@@ -311,7 +313,7 @@ body>*:not(#printSheet){display:none!important}
   <button class="btn" id="shuffle">Zufällig drehen</button>
   <button class="btn" id="reset">Zurücksetzen</button>
   <button class="btn" id="undo" title="Strg+Z">↶ Rückgängig</button>
-  <button class="btn" id="printBtn" title="Aktuelle Ring-Einstellung als Tabelle im PDF sichern (Cmd+P druckt dieselbe Tabelle)">🖨 PDF erstellen</button>
+  <button class="btn pdfbtn" id="printBtn" title="Aktuelle Ring-Einstellung als Tabelle im PDF sichern (Cmd+P druckt dieselbe Tabelle)"><span aria-hidden="true">📄</span> PDF erstellen</button>
 </section>
 <section class="band" style="padding-top:0">
   <div id="board"></div>
